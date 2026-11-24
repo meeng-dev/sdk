@@ -30,6 +30,10 @@ class ContractTest(unittest.TestCase):
             meeng.emails.update("id_emailid", {"scheduledAt": "2026-12-01T09:00:00Z"})
         with self.subTest("emails.cancel"):
             meeng.emails.cancel("id_emailid")
+        with self.subTest("receivedEmails.list"):
+            meeng.received_emails.list(page=2, limit=10, start_date="2026-11-01T00:00:00Z", end_date="2026-11-30T00:00:00Z", domain_id=["1", "2"], to="suporte@inbox.example.com")
+        with self.subTest("receivedEmails.get"):
+            meeng.received_emails.get("id_emailid")
         with self.subTest("domains.list"):
             meeng.domains.list()
         with self.subTest("domains.create"):
@@ -84,6 +88,8 @@ class ContractTest(unittest.TestCase):
             meeng.analytics.email_time_series(days="7", domain_id="1")
         with self.subTest("analytics.reputationMetrics"):
             meeng.analytics.reputation_metrics(domain_id="1")
+        with self.subTest("analytics.sendingHealth"):
+            meeng.analytics.sending_health()
 
     def test_a_refusal_is_a_typed_error(self):
         with self.assertRaises(MeengHTTPError) as raised:

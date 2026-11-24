@@ -5,7 +5,7 @@ from . import models
 from ._client import Meeng, Transport, urllib_transport
 from ._core import RequestOptions
 from ._errors import ErrorResponse, MeengHTTPError, WebhookVerificationError
-from ._services import EmailsService, DomainsService, ContactsService, ContactBooksService, CampaignsService, AnalyticsService
+from ._services import EmailsService, ReceivedEmailsService, DomainsService, ContactsService, ContactBooksService, CampaignsService, AnalyticsService
 from ._version import API_PREFIX, API_VERSION, DEFAULT_BASE_URL, VERSION
 from .webhooks import (
     DEFAULT_TOLERANCE_MS,
@@ -27,6 +27,8 @@ from .webhooks import (
     EmailFailedWebhookEventType,
     EmailOpenedWebhookEvent,
     EmailOpenedWebhookEventType,
+    EmailReceivedWebhookEvent,
+    EmailReceivedWebhookEventType,
     EmailSuppressedWebhookEvent,
     EmailSuppressedWebhookEventType,
     TestWebhookEvent,
@@ -75,11 +77,14 @@ __all__ = [
     "EmailFailedWebhookEventType",
     "EmailOpenedWebhookEvent",
     "EmailOpenedWebhookEventType",
+    "EmailReceivedWebhookEvent",
+    "EmailReceivedWebhookEventType",
     "EmailSuppressedWebhookEvent",
     "EmailSuppressedWebhookEventType",
     "TestWebhookEvent",
     "TestWebhookEventType",
     "EmailsService",
+    "ReceivedEmailsService",
     "DomainsService",
     "ContactsService",
     "ContactBooksService",

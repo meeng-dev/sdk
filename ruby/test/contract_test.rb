@@ -50,6 +50,16 @@ class ContractTest < Minitest::Test
       flunk "emails.cancel: #{e.message}"
     end
     begin
+      meeng.received_emails.list(page: 2, limit: 10, start_date: "2026-11-01T00:00:00Z", end_date: "2026-11-30T00:00:00Z", domain_id: ["1", "2"], to: "suporte@inbox.example.com")
+    rescue Meeng::Error => e
+      flunk "receivedEmails.list: #{e.message}"
+    end
+    begin
+      meeng.received_emails.get("id_emailid")
+    rescue Meeng::Error => e
+      flunk "receivedEmails.get: #{e.message}"
+    end
+    begin
       meeng.domains.list()
     rescue Meeng::Error => e
       flunk "domains.list: #{e.message}"
@@ -183,6 +193,11 @@ class ContractTest < Minitest::Test
       meeng.analytics.reputation_metrics(domain_id: "1")
     rescue Meeng::Error => e
       flunk "analytics.reputationMetrics: #{e.message}"
+    end
+    begin
+      meeng.analytics.sending_health()
+    rescue Meeng::Error => e
+      flunk "analytics.sendingHealth: #{e.message}"
     end
   end
 

@@ -498,6 +498,40 @@ EmailOpenedPayload = TypedDict("EmailOpenedPayload", {
     "open": EmailOpenedOpen,
 })
 
+# One file of a received email, described: its content is not kept.
+EmailReceivedAttachment = TypedDict("EmailReceivedAttachment", {
+    "id": str,
+    "filename": str,
+    "contentType": str,
+    "contentDisposition": str,
+    "contentId": NotRequired[str | None],
+    "size": int,
+})
+
+# What the receiving node found about the sender: pass, fail, softfail, neutral, none, temperror or permerror.
+EmailReceivedAuthentication = TypedDict("EmailReceivedAuthentication", {
+    "spf": str,
+    "dkim": str,
+    "dmarc": str,
+})
+
+# The data of email.received: who wrote to whom, about what and what arrived with it. The text, the HTML and the headers are not in it (read them with receivedEmails.get), and neither is any file: an attachment is described, never carried.
+EmailReceivedPayload = TypedDict("EmailReceivedPayload", {
+    "id": str,
+    "from": str,
+    "to": list[str],
+    "cc": list[str],
+    "bcc": list[str],
+    "replyTo": list[str],
+    "receivedFor": list[str],
+    "subject": str,
+    "messageId": str,
+    "domainId": int,
+    "occurredAt": str,
+    "attachments": list[EmailReceivedAttachment],
+    "authentication": EmailReceivedAuthentication,
+})
+
 # Why an email was suppressed.
 EmailSuppressedSuppression = TypedDict("EmailSuppressedSuppression", {
     "type": Literal["Bounce", "Complaint", "Manual"],
@@ -602,6 +636,113 @@ EmailsUpdateParams = TypedDict("EmailsUpdateParams", {
 
 EmailsUpdateResponse = TypedDict("EmailsUpdateResponse", {
     "emailId": str,
+})
+
+# One item of attachments in ReceivedEmail.
+ReceivedEmailAttachment = TypedDict("ReceivedEmailAttachment", {
+    "id": str,
+    "filename": str,
+    "contentType": str,
+    "contentDisposition": str,
+    "contentId": str | None,
+    "size": int,
+})
+
+# The authentication of ReceivedEmail.
+ReceivedEmailAuthentication = TypedDict("ReceivedEmailAuthentication", {
+    "spf": str,
+    "dkim": str,
+    "dmarc": str,
+})
+
+ReceivedEmail = TypedDict("ReceivedEmail", {
+    "id": str,
+    "from": str,
+    "to": list[str],
+    "cc": list[str],
+    "bcc": list[str],
+    "replyTo": list[str],
+    "receivedFor": list[str],
+    "subject": str,
+    "messageId": str,
+    "inReplyTo": str,
+    "domainId": int,
+    "size": int,
+    "truncated": bool,
+    "attachments": list[ReceivedEmailAttachment],
+    "authentication": ReceivedEmailAuthentication,
+    "createdAt": str,
+    "html": str | None,
+    "text": str | None,
+    "headers": dict[str, str],
+})
+
+# One item of attachments in ReceivedEmailSummaryItem.
+ReceivedEmailSummaryItemAttachment = TypedDict("ReceivedEmailSummaryItemAttachment", {
+    "id": str,
+    "filename": str,
+    "contentType": str,
+    "contentDisposition": str,
+    "contentId": str | None,
+    "size": int,
+})
+
+# The authentication of ReceivedEmailSummaryItem.
+ReceivedEmailSummaryItemAuthentication = TypedDict("ReceivedEmailSummaryItemAuthentication", {
+    "spf": str,
+    "dkim": str,
+    "dmarc": str,
+})
+
+# One item of data in ReceivedEmailSummary.
+ReceivedEmailSummaryItem = TypedDict("ReceivedEmailSummaryItem", {
+    "id": str,
+    "from": str,
+    "to": list[str],
+    "cc": list[str],
+    "bcc": list[str],
+    "replyTo": list[str],
+    "receivedFor": list[str],
+    "subject": str,
+    "messageId": str,
+    "inReplyTo": str,
+    "domainId": int,
+    "size": int,
+    "truncated": bool,
+    "attachments": list[ReceivedEmailSummaryItemAttachment],
+    "authentication": ReceivedEmailSummaryItemAuthentication,
+    "createdAt": str,
+})
+
+ReceivedEmailSummary = TypedDict("ReceivedEmailSummary", {
+    "data": list[ReceivedEmailSummaryItem],
+    "count": int,
+})
+
+# One item of causes in SendingHealth.
+SendingHealthCause = TypedDict("SendingHealthCause", {
+    "code": str,
+    "message": str,
+})
+
+# One item of listings in SendingHealth.
+SendingHealthListing = TypedDict("SendingHealthListing", {
+    "kind": str,
+    "target": str,
+    "lists": list[str],
+})
+
+SendingHealth = TypedDict("SendingHealth", {
+    "status": str,
+    "known": bool,
+    "checkedAt": str | None,
+    "summary": str,
+    "causes": list[SendingHealthCause],
+    "listings": list[SendingHealthListing],
+    "refusalsLast24Hours": int,
+    "refusalsLimit": int,
+    "whatWeAreDoing": str,
+    "whatItMeans": str,
 })
 
 # The data of webhook.test, which the dashboard sends to try an endpoint.

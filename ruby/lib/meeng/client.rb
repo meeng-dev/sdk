@@ -51,6 +51,8 @@ module Meeng
     private_constant :TRANSIENT, :CONNECTION_FAILURES
     # @return [EmailsService]
     attr_reader :emails
+    # @return [ReceivedEmailsService]
+    attr_reader :received_emails
     # @return [DomainsService]
     attr_reader :domains
     # @return [ContactsService]
@@ -79,6 +81,7 @@ module Meeng
       @max_retries = [max_retries.to_i, 0].max
       @retry_delay = [retry_delay.to_f, 0.0].max
       @emails = EmailsService.new(self)
+      @received_emails = ReceivedEmailsService.new(self)
       @domains = DomainsService.new(self)
       @contacts = ContactsService.new(self)
       @contact_books = ContactBooksService.new(self)

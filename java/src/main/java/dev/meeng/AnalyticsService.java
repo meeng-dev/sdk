@@ -167,6 +167,16 @@ public final class AnalyticsService {
             }
         }
     }
+
+    /**
+     * Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+     * @return the sendinghealth
+     * @throws MeengException when the API refuses the call
+     */
+    public SendingHealth sendingHealth() {
+        Object data = client.request("GET", "/v1/analytics/sending-health", null, null, null);
+        return SendingHealth.fromJson(Json.asObject(data));
+    }
 }
 
 

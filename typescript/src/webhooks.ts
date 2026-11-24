@@ -2,7 +2,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import type { ContactPayload, DomainPayload, EmailBasePayload, EmailBouncedPayload, EmailClickedPayload, EmailFailedPayload, EmailOpenedPayload, EmailSuppressedPayload, WebhookTestPayload } from "./models.ts";
+import type { ContactPayload, DomainPayload, EmailBasePayload, EmailBouncedPayload, EmailClickedPayload, EmailFailedPayload, EmailOpenedPayload, EmailReceivedPayload, EmailSuppressedPayload, WebhookTestPayload } from "./models.ts";
 
 /** What every webhook carries: the id of the delivery (the same on every attempt, so a receiver can deduplicate by it), the event's type, when it was created and its data. */
 export interface WebhookMessage<Type extends string, Data> {
@@ -39,6 +39,9 @@ export type EmailFailedWebhookEvent = WebhookMessage<"email.failed", EmailFailed
 /** The events that carry an EmailOpenedPayload. */
 export type EmailOpenedWebhookEvent = WebhookMessage<"email.opened", EmailOpenedPayload>;
 
+/** The events that carry an EmailReceivedPayload. */
+export type EmailReceivedWebhookEvent = WebhookMessage<"email.received", EmailReceivedPayload>;
+
 /** The events that carry an EmailSuppressedPayload. */
 export type EmailSuppressedWebhookEvent = WebhookMessage<"email.suppressed", EmailSuppressedPayload>;
 
@@ -57,6 +60,7 @@ export type WebhookEvent =
   | EmailClickedWebhookEvent
   | EmailFailedWebhookEvent
   | EmailOpenedWebhookEvent
+  | EmailReceivedWebhookEvent
   | EmailSuppressedWebhookEvent
   | TestWebhookEvent;
 

@@ -87,6 +87,9 @@ class Meeng implements Requester {
   /// The API's emails.
   late final emails = EmailsService(this);
 
+  /// The API's receivedEmails.
+  late final receivedEmails = ReceivedEmailsService(this);
+
   /// The API's domains.
   late final domains = DomainsService(this);
 

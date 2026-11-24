@@ -25,7 +25,7 @@ func method(ir *IR, id string) *Method {
 	return nil
 }
 
-// The surface is the contract's 33 routes, under the names the SDKs give them.
+// The surface is the contract's 36 routes, under the names the SDKs give them.
 func TestTheSurfaceIsEveryRouteOfTheContract(t *testing.T) {
 	ir := loadContract(t)
 	var got []string
@@ -34,7 +34,7 @@ func TestTheSurfaceIsEveryRouteOfTheContract(t *testing.T) {
 			got = append(got, m.OperationID)
 		}
 	}
-	if len(got) != 33 {
+	if len(got) != 36 {
 		t.Fatalf("%d methods: %v", len(got), got)
 	}
 	for _, want := range []string{
@@ -43,7 +43,7 @@ func TestTheSurfaceIsEveryRouteOfTheContract(t *testing.T) {
 		"contacts.create", "contacts.list", "contacts.get", "contacts.update", "contacts.upsert", "contacts.delete", "contacts.bulkCreate", "contacts.bulkDelete",
 		"contactBooks.list", "contactBooks.create", "contactBooks.get", "contactBooks.update", "contactBooks.delete",
 		"campaigns.create", "campaigns.list", "campaigns.get", "campaigns.delete", "campaigns.schedule", "campaigns.pause", "campaigns.resume",
-		"analytics.emailTimeSeries", "analytics.reputationMetrics",
+		"analytics.emailTimeSeries", "analytics.reputationMetrics", "analytics.sendingHealth", "receivedEmails.list", "receivedEmails.get",
 	} {
 		if method(ir, want) == nil {
 			t.Errorf("%s is missing", want)
@@ -53,7 +53,7 @@ func TestTheSurfaceIsEveryRouteOfTheContract(t *testing.T) {
 	for _, service := range ir.Services {
 		services = append(services, service.Name)
 	}
-	want := []string{"emails", "domains", "contacts", "contactBooks", "campaigns", "analytics"}
+	want := []string{"emails", "receivedEmails", "domains", "contacts", "contactBooks", "campaigns", "analytics"}
 	if !equal(services, want) {
 		t.Errorf("services %v, want %v", services, want)
 	}
@@ -234,8 +234,8 @@ func TestWebhookEventsAreGroupedByTheirPayload(t *testing.T) {
 			t.Errorf("%s carries %s, which has no model", group.Name, group.Data.Model)
 		}
 	}
-	if types != 21 {
-		t.Errorf("%d event types, want 21", types)
+	if types != 22 {
+		t.Errorf("%d event types, want 22", types)
 	}
 }
 

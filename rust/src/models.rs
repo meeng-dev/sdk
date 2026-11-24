@@ -637,6 +637,54 @@ pub struct EmailOpenedPayload {
     pub open: EmailOpenedOpen,
 }
 
+/// One file of a received email, described: its content is not kept.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct EmailReceivedAttachment {
+    pub id: String,
+    pub filename: String,
+    #[serde(rename = "contentType")]
+    pub content_type: String,
+    #[serde(rename = "contentDisposition")]
+    pub content_disposition: String,
+    #[serde(rename = "contentId", default, skip_serializing_if = "Option::is_none")]
+    pub content_id: Option<String>,
+    pub size: i64,
+}
+
+/// What the receiving node found about the sender: pass, fail, softfail, neutral, none, temperror or permerror.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct EmailReceivedAuthentication {
+    pub spf: String,
+    pub dkim: String,
+    pub dmarc: String,
+}
+
+/// The data of email.received: who wrote to whom, about what and what arrived with it. The text, the HTML and the headers are not in it (read them with receivedEmails.get), and neither is any file: an attachment is described, never carried.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct EmailReceivedPayload {
+    pub id: String,
+    pub from: String,
+    pub to: Vec<String>,
+    pub cc: Vec<String>,
+    pub bcc: Vec<String>,
+    #[serde(rename = "replyTo")]
+    pub reply_to: Vec<String>,
+    #[serde(rename = "receivedFor")]
+    pub received_for: Vec<String>,
+    pub subject: String,
+    #[serde(rename = "messageId")]
+    pub message_id: String,
+    #[serde(rename = "domainId")]
+    pub domain_id: i64,
+    #[serde(rename = "occurredAt")]
+    pub occurred_at: String,
+    pub attachments: Vec<EmailReceivedAttachment>,
+    pub authentication: EmailReceivedAuthentication,
+}
+
 /// The data of email.suppressed: the email and why it was not sent.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
@@ -744,6 +792,159 @@ pub struct EmailsSendResponse {
 pub struct EmailsUpdateResponse {
     #[serde(rename = "emailId")]
     pub email_id: String,
+}
+
+/// ReceivedEmail is a resource of meeng's API.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ReceivedEmail {
+    pub id: String,
+    pub from: String,
+    pub to: Vec<String>,
+    pub cc: Vec<String>,
+    pub bcc: Vec<String>,
+    #[serde(rename = "replyTo")]
+    pub reply_to: Vec<String>,
+    #[serde(rename = "receivedFor")]
+    pub received_for: Vec<String>,
+    pub subject: String,
+    #[serde(rename = "messageId")]
+    pub message_id: String,
+    #[serde(rename = "inReplyTo")]
+    pub in_reply_to: String,
+    #[serde(rename = "domainId")]
+    pub domain_id: i64,
+    pub size: i64,
+    pub truncated: bool,
+    pub attachments: Vec<ReceivedEmailAttachment>,
+    pub authentication: ReceivedEmailAuthentication,
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+    pub html: Option<String>,
+    pub text: Option<String>,
+    pub headers: std::collections::HashMap<String, String>,
+}
+
+/// One item of attachments in ReceivedEmail.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ReceivedEmailAttachment {
+    pub id: String,
+    pub filename: String,
+    #[serde(rename = "contentType")]
+    pub content_type: String,
+    #[serde(rename = "contentDisposition")]
+    pub content_disposition: String,
+    #[serde(rename = "contentId")]
+    pub content_id: Option<String>,
+    pub size: i64,
+}
+
+/// The authentication of ReceivedEmail.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ReceivedEmailAuthentication {
+    pub spf: String,
+    pub dkim: String,
+    pub dmarc: String,
+}
+
+/// ReceivedEmailSummary is a resource of meeng's API.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ReceivedEmailSummary {
+    pub data: Vec<ReceivedEmailSummaryItem>,
+    pub count: i64,
+}
+
+/// One item of data in ReceivedEmailSummary.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ReceivedEmailSummaryItem {
+    pub id: String,
+    pub from: String,
+    pub to: Vec<String>,
+    pub cc: Vec<String>,
+    pub bcc: Vec<String>,
+    #[serde(rename = "replyTo")]
+    pub reply_to: Vec<String>,
+    #[serde(rename = "receivedFor")]
+    pub received_for: Vec<String>,
+    pub subject: String,
+    #[serde(rename = "messageId")]
+    pub message_id: String,
+    #[serde(rename = "inReplyTo")]
+    pub in_reply_to: String,
+    #[serde(rename = "domainId")]
+    pub domain_id: i64,
+    pub size: i64,
+    pub truncated: bool,
+    pub attachments: Vec<ReceivedEmailSummaryItemAttachment>,
+    pub authentication: ReceivedEmailSummaryItemAuthentication,
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+}
+
+/// One item of attachments in ReceivedEmailSummaryItem.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ReceivedEmailSummaryItemAttachment {
+    pub id: String,
+    pub filename: String,
+    #[serde(rename = "contentType")]
+    pub content_type: String,
+    #[serde(rename = "contentDisposition")]
+    pub content_disposition: String,
+    #[serde(rename = "contentId")]
+    pub content_id: Option<String>,
+    pub size: i64,
+}
+
+/// The authentication of ReceivedEmailSummaryItem.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ReceivedEmailSummaryItemAuthentication {
+    pub spf: String,
+    pub dkim: String,
+    pub dmarc: String,
+}
+
+/// SendingHealth is a resource of meeng's API.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SendingHealth {
+    pub status: String,
+    pub known: bool,
+    #[serde(rename = "checkedAt")]
+    pub checked_at: Option<String>,
+    pub summary: String,
+    pub causes: Vec<SendingHealthCause>,
+    pub listings: Vec<SendingHealthListing>,
+    #[serde(rename = "refusalsLast24Hours")]
+    pub refusals_last24_hours: i64,
+    #[serde(rename = "refusalsLimit")]
+    pub refusals_limit: i64,
+    #[serde(rename = "whatWeAreDoing")]
+    pub what_we_are_doing: String,
+    #[serde(rename = "whatItMeans")]
+    pub what_it_means: String,
+}
+
+/// One item of causes in SendingHealth.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SendingHealthCause {
+    pub code: String,
+    pub message: String,
+}
+
+/// One item of listings in SendingHealth.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SendingHealthListing {
+    pub kind: String,
+    pub target: String,
+    pub lists: Vec<String>,
 }
 
 /// The data of webhook.test, which the dashboard sends to try an endpoint.

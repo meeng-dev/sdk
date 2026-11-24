@@ -8,8 +8,8 @@ import (
 func TestTheContractTestCallsEveryMethodInEveryLanguage(t *testing.T) {
 	ir := loadContract(t)
 	calls := ir.ContractCalls()
-	if len(calls) != 33 {
-		t.Fatalf("%d calls, want one for each of the 33 methods", len(calls))
+	if len(calls) != 36 {
+		t.Fatalf("%d calls, want one for each of the 36 methods", len(calls))
 	}
 	for language := range Languages {
 		caller := callers[language]

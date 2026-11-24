@@ -74,6 +74,45 @@ export class EmailsService {
   }
 }
 
+/** The filters of receivedEmails.list. */
+export interface ReceivedEmailsListQuery {
+  /** The page, from 1. */
+  page?: number;
+  /** The items a page: 1 to 100, 50 by default. */
+  limit?: number;
+  /** Only emails created at or after this time (RFC 3339). */
+  startDate?: string;
+  /** Only emails created at or before this time (RFC 3339). */
+  endDate?: string;
+  /** Only emails of these domains; a list sends one domainId for each value. */
+  domainId?: string | string[];
+  /** Endereços de destino, separados por vírgula. */
+  to?: string;
+}
+
+/** The API's receivedEmails. */
+export class ReceivedEmailsService {
+  readonly #client: Requester;
+
+  constructor(client: Requester) {
+    this.#client = client;
+  }
+
+  /**
+   * Lists the emails received at the domains that receive, newest first.
+   */
+  async list(query: ReceivedEmailsListQuery = {}, options?: CallOptions): Promise<Result<models.ReceivedEmailSummary>> {
+    return this.#client.request<models.ReceivedEmailSummary>("GET", `/v1/emails/receiving`, { query: { ...query }, options });
+  }
+
+  /**
+   * Reads one received email with its text, HTML and headers.
+   */
+  async get(emailId: string | number, options?: CallOptions): Promise<Result<models.ReceivedEmail>> {
+    return this.#client.request<models.ReceivedEmail>("GET", `/v1/emails/receiving/${encodeURIComponent(String(emailId))}`, { options });
+  }
+}
+
 /** The API's domains. */
 export class DomainsService {
   readonly #client: Requester;
@@ -346,6 +385,13 @@ export class AnalyticsService {
    */
   async reputationMetrics(query: AnalyticsReputationMetricsQuery = {}, options?: CallOptions): Promise<Result<models.AnalyticsReputationMetricsResponse>> {
     return this.#client.request<models.AnalyticsReputationMetricsResponse>("GET", `/v1/analytics/reputation-metrics`, { query: { ...query }, options });
+  }
+
+  /**
+   * Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+   */
+  async sendingHealth(options?: CallOptions): Promise<Result<models.SendingHealth>> {
+    return this.#client.request<models.SendingHealth>("GET", `/v1/analytics/sending-health`, { options });
   }
 }
 

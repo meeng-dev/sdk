@@ -38,4 +38,15 @@ final class AnalyticsService
         /** @var array{'delivered': int, 'hardBounced': int, 'complained': int, 'bounceRate': int|float, 'complaintRate': int|float} */
         return $this->client->request('GET', '/v1/analytics/reputation-metrics', query: $query);
     }
+
+    /**
+     * Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+     *
+     * @return array{'status': string, 'known': bool, 'checkedAt': string|null, 'summary': string, 'causes': list<array{'code': string, 'message': string}>, 'listings': list<array{'kind': string, 'target': string, 'lists': list<string>}>, 'refusalsLast24Hours': int, 'refusalsLimit': int, 'whatWeAreDoing': string, 'whatItMeans': string}
+     */
+    public function sendingHealth(): array
+    {
+        /** @var array{'status': string, 'known': bool, 'checkedAt': string|null, 'summary': string, 'causes': list<array{'code': string, 'message': string}>, 'listings': list<array{'kind': string, 'target': string, 'lists': list<string>}>, 'refusalsLast24Hours': int, 'refusalsLimit': int, 'whatWeAreDoing': string, 'whatItMeans': string} */
+        return $this->client->request('GET', '/v1/analytics/sending-health');
+    }
 }

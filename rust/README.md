@@ -37,6 +37,11 @@ Os campos obrigatórios de um corpo vão em `new`; cada campo opcional tem um m�
 - `update`: reagenda um e-mail que ainda não saiu.
 - `cancel`: cancela um e-mail agendado.
 
+### `client.received_emails()`
+
+- `list`: lista os e-mails recebidos nos domínios que recebem, do mais novo ao mais velho.
+- `get`: lê um e-mail recebido com o texto, o HTML e os cabeçalhos.
+
 ### `client.domains()`
 
 - `list`: lista os domínios de envio do time.
@@ -78,6 +83,7 @@ Os campos obrigatórios de um corpo vão em `new`; cada campo opcional tem um m�
 
 - `email_time_series`: conta e-mails por dia nos últimos 7 ou 30 dias.
 - `reputation_metrics`: lê as taxas de rejeição e de reclamação da reputação de envio.
+- `sending_health`: diz se os endereços e os domínios de envio da plataforma estão em lista de bloqueio ou recusados pela reputação.
 
 Os parâmetros de caminho são `&str`; os filtros de listagem são o `<Recurso><Método>Query` (uma lista em `domain_id` vira um `domainId` por valor). `client.emails().idempotency_key("pedido-1").send(...)` torna o envio seguro para repetir (vale em `send` e `batch`): a mesma chave com o mesmo corpo devolve o primeiro resultado.
 
@@ -182,7 +188,7 @@ match webhooks.construct_event(body, headers)? {
 
 A assinatura é `v1=` mais o HMAC-SHA256, em hexadecimal, de `{timestamp}.{corpo}` com o segredo do webhook; o timestamp vem em milissegundos. A tolerância padrão é de 5 minutos (`WebhookOptions::tolerance_ms`; negativa desliga a checagem; `secret` troca o segredo de uma checagem; use `verify_with` e `construct_event_with`). Os cabeçalhos são `X-Meeng-Signature`, `X-Meeng-Timestamp`, `X-Meeng-Event` e `X-Meeng-Call`.
 
-Eventos: `contact.created`, `contact.updated`, `contact.deleted`, `domain.created`, `domain.verified`, `domain.updated`, `domain.deleted`, `email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.cancelled`, `email.bounced`, `email.clicked`, `email.failed`, `email.opened`, `email.suppressed`, `webhook.test`. Um tipo que o SDK não conhece vira `WebhookEvent::Unknown`.
+Eventos: `contact.created`, `contact.updated`, `contact.deleted`, `domain.created`, `domain.verified`, `domain.updated`, `domain.deleted`, `email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.cancelled`, `email.bounced`, `email.clicked`, `email.failed`, `email.opened`, `email.received`, `email.suppressed`, `webhook.test`. Um tipo que o SDK não conhece vira `WebhookEvent::Unknown`.
 
 ## Desenvolvimento
 

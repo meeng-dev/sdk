@@ -122,6 +122,45 @@ defmodule Meeng.Emails do
   end
 end
 
+defmodule Meeng.ReceivedEmails do
+  @moduledoc """
+  The API's receivedEmails.
+  """
+
+  import Kernel, except: [send: 2]
+
+  alias Meeng.Client
+  alias Meeng.Error
+
+  @doc """
+  Lists the emails received at the domains that receive, newest first.
+
+  Options, the filters, named in snake case:
+  `:page`: The page, from 1.
+  `:limit`: The items a page: 1 to 100, 50 by default.
+  `:start_date`: Only emails created at or after this time (RFC 3339).
+  `:end_date`: Only emails created at or before this time (RFC 3339).
+  `:domain_id`: Only emails of these domains; a list sends one domainId for each value.
+  `:to`: Endereços de destino, separados por vírgula.
+  """
+  @spec list(Client.t(), keyword()) ::
+          {:ok, map()} | {:error, Error.t()}
+  def list(client, opts \\ []) do
+    Client.request(client, "GET", "/v1/emails/receiving", query: [{"page", opts[:page]}, {"limit", opts[:limit]}, {"startDate", opts[:start_date]}, {"endDate", opts[:end_date]}, {"domainId", opts[:domain_id]}, {"to", opts[:to]}])
+  end
+
+  @doc """
+  Reads one received email with its text, HTML and headers.
+
+  The path parameters are strings or integers.
+  """
+  @spec get(Client.t(), String.t() | integer()) ::
+          {:ok, map()} | {:error, Error.t()}
+  def get(client, email_id) do
+    Client.request(client, "GET", "/v1/emails/receiving/" <> Client.segment(email_id))
+  end
+end
+
 defmodule Meeng.Domains do
   @moduledoc """
   The API's domains.
@@ -551,6 +590,15 @@ defmodule Meeng.Analytics do
           {:ok, map()} | {:error, Error.t()}
   def reputation_metrics(client, opts \\ []) do
     Client.request(client, "GET", "/v1/analytics/reputation-metrics", query: [{"domainId", opts[:domain_id]}])
+  end
+
+  @doc """
+  Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+  """
+  @spec sending_health(Client.t()) ::
+          {:ok, map()} | {:error, Error.t()}
+  def sending_health(client) do
+    Client.request(client, "GET", "/v1/analytics/sending-health")
   end
 end
 

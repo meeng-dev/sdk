@@ -162,6 +162,15 @@ public sealed class Webhooks
                     Attempt = attempt,
                 };
             }
+            if (EmailReceivedWebhookEvent.Types.Contains(type))
+            {
+                return new EmailReceivedWebhookEvent(id, type, createdAt, JsonSerializer.Deserialize(json, MeengJson.Default.EmailReceivedPayload)!)
+                {
+                    Version = version,
+                    TeamId = teamId,
+                    Attempt = attempt,
+                };
+            }
             if (EmailSuppressedWebhookEvent.Types.Contains(type))
             {
                 return new EmailSuppressedWebhookEvent(id, type, createdAt, JsonSerializer.Deserialize(json, MeengJson.Default.EmailSuppressedPayload)!)

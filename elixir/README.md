@@ -35,6 +35,11 @@ Toda chamada devolve `{:ok, dados}` ou `{:error, %Meeng.Error{}}` (com `status`,
 - `update`: reagenda um e-mail que ainda não saiu.
 - `cancel`: cancela um e-mail agendado.
 
+### `Meeng.ReceivedEmails`
+
+- `list`: lista os e-mails recebidos nos domínios que recebem, do mais novo ao mais velho.
+- `get`: lê um e-mail recebido com o texto, o HTML e os cabeçalhos.
+
 ### `Meeng.Domains`
 
 - `list`: lista os domínios de envio do time.
@@ -76,6 +81,7 @@ Toda chamada devolve `{:ok, dados}` ou `{:error, %Meeng.Error{}}` (com `status`,
 
 - `email_time_series`: conta e-mails por dia nos últimos 7 ou 30 dias.
 - `reputation_metrics`: lê as taxas de rejeição e de reclamação da reputação de envio.
+- `sending_health`: diz se os endereços e os domínios de envio da plataforma estão em lista de bloqueio ou recusados pela reputação.
 
 `Meeng.Emails.create/3` é outro nome de `send/3`, e `Meeng.Campaigns.get_all/2` de `list/2`.
 
@@ -181,7 +187,7 @@ end
 
 A assinatura é `v1=` mais o HMAC-SHA256, em hexadecimal, de `{timestamp}.{corpo}` com o segredo do webhook; o timestamp vem em milissegundos. A tolerância padrão é de 5 minutos (`tolerance:`, em milissegundos; um número negativo desliga a checagem). Os cabeçalhos são `X-Meeng-Signature`, `X-Meeng-Timestamp`, `X-Meeng-Event` e `X-Meeng-Call`.
 
-Eventos: `contact.created`, `contact.updated`, `contact.deleted`, `domain.created`, `domain.verified`, `domain.updated`, `domain.deleted`, `email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.cancelled`, `email.bounced`, `email.clicked`, `email.failed`, `email.opened`, `email.suppressed`, `webhook.test`.
+Eventos: `contact.created`, `contact.updated`, `contact.deleted`, `domain.created`, `domain.verified`, `domain.updated`, `domain.deleted`, `email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.cancelled`, `email.bounced`, `email.clicked`, `email.failed`, `email.opened`, `email.received`, `email.suppressed`, `webhook.test`.
 
 ## Desenvolvimento
 

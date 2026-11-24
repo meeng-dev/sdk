@@ -69,6 +69,23 @@ void main() {
       failures.add('emails.cancel: $error');
     }
     try {
+      await meeng.receivedEmails.list(
+        page: 2,
+        limit: 10,
+        startDate: '2026-11-01T00:00:00Z',
+        endDate: '2026-11-30T00:00:00Z',
+        domainId: ['1', '2'],
+        to: 'suporte@inbox.example.com',
+      );
+    } on Object catch (error) {
+      failures.add('receivedEmails.list: $error');
+    }
+    try {
+      await meeng.receivedEmails.get('id_emailid');
+    } on Object catch (error) {
+      failures.add('receivedEmails.get: $error');
+    }
+    try {
       await meeng.domains.list();
     } on Object catch (error) {
       failures.add('domains.list: $error');
@@ -241,6 +258,11 @@ void main() {
       await meeng.analytics.reputationMetrics(domainId: '1');
     } on Object catch (error) {
       failures.add('analytics.reputationMetrics: $error');
+    }
+    try {
+      await meeng.analytics.sendingHealth();
+    } on Object catch (error) {
+      failures.add('analytics.sendingHealth: $error');
     }
     meeng.close();
     expect(failures, isEmpty);

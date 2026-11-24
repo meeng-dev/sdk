@@ -33,6 +33,7 @@ namespace Meeng;
 final class Meeng implements Requester
 {
     public readonly Services\EmailsService $emails;
+    public readonly Services\ReceivedEmailsService $receivedEmails;
     public readonly Services\DomainsService $domains;
     public readonly Services\ContactsService $contacts;
     public readonly Services\ContactBooksService $contactBooks;
@@ -74,6 +75,7 @@ final class Meeng implements Requester
         $this->url = $base . Version::API_PREFIX;
         $this->transport = $transport ?? self::curlTransport(...);
         $this->emails = new Services\EmailsService($this);
+        $this->receivedEmails = new Services\ReceivedEmailsService($this);
         $this->domains = new Services\DomainsService($this);
         $this->contacts = new Services\ContactsService($this);
         $this->contactBooks = new Services\ContactBooksService($this);

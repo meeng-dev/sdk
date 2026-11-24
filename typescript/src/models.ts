@@ -513,6 +513,40 @@ export interface EmailOpenedPayload {
   open: EmailOpenedOpen;
 }
 
+/** One file of a received email, described: its content is not kept. */
+export interface EmailReceivedAttachment {
+  id: string;
+  filename: string;
+  contentType: string;
+  contentDisposition: string;
+  contentId?: string | null;
+  size: number;
+}
+
+/** What the receiving node found about the sender: pass, fail, softfail, neutral, none, temperror or permerror. */
+export interface EmailReceivedAuthentication {
+  spf: string;
+  dkim: string;
+  dmarc: string;
+}
+
+/** The data of email.received: who wrote to whom, about what and what arrived with it. The text, the HTML and the headers are not in it (read them with receivedEmails.get), and neither is any file: an attachment is described, never carried. */
+export interface EmailReceivedPayload {
+  id: string;
+  from: string;
+  to: string[];
+  cc: string[];
+  bcc: string[];
+  replyTo: string[];
+  receivedFor: string[];
+  subject: string;
+  messageId: string;
+  domainId: number;
+  occurredAt: string;
+  attachments: EmailReceivedAttachment[];
+  authentication: EmailReceivedAuthentication;
+}
+
 /** The data of email.suppressed: the email and why it was not sent. */
 export interface EmailSuppressedPayload {
   id: string;
@@ -630,6 +664,116 @@ export interface EmailsUpdateParams {
 /** EmailsUpdateResponse is a resource of meeng's API. */
 export interface EmailsUpdateResponse {
   emailId: string;
+}
+
+/** ReceivedEmail is a resource of meeng's API. */
+export interface ReceivedEmail {
+  id: string;
+  from: string;
+  to: string[];
+  cc: string[];
+  bcc: string[];
+  replyTo: string[];
+  receivedFor: string[];
+  subject: string;
+  messageId: string;
+  inReplyTo: string;
+  domainId: number;
+  size: number;
+  truncated: boolean;
+  attachments: ReceivedEmailAttachment[];
+  authentication: ReceivedEmailAuthentication;
+  createdAt: string;
+  html: string | null;
+  text: string | null;
+  headers: Record<string, string>;
+}
+
+/** One item of attachments in ReceivedEmail. */
+export interface ReceivedEmailAttachment {
+  id: string;
+  filename: string;
+  contentType: string;
+  contentDisposition: string;
+  contentId: string | null;
+  size: number;
+}
+
+/** The authentication of ReceivedEmail. */
+export interface ReceivedEmailAuthentication {
+  spf: string;
+  dkim: string;
+  dmarc: string;
+}
+
+/** ReceivedEmailSummary is a resource of meeng's API. */
+export interface ReceivedEmailSummary {
+  data: ReceivedEmailSummaryItem[];
+  count: number;
+}
+
+/** One item of data in ReceivedEmailSummary. */
+export interface ReceivedEmailSummaryItem {
+  id: string;
+  from: string;
+  to: string[];
+  cc: string[];
+  bcc: string[];
+  replyTo: string[];
+  receivedFor: string[];
+  subject: string;
+  messageId: string;
+  inReplyTo: string;
+  domainId: number;
+  size: number;
+  truncated: boolean;
+  attachments: ReceivedEmailSummaryItemAttachment[];
+  authentication: ReceivedEmailSummaryItemAuthentication;
+  createdAt: string;
+}
+
+/** One item of attachments in ReceivedEmailSummaryItem. */
+export interface ReceivedEmailSummaryItemAttachment {
+  id: string;
+  filename: string;
+  contentType: string;
+  contentDisposition: string;
+  contentId: string | null;
+  size: number;
+}
+
+/** The authentication of ReceivedEmailSummaryItem. */
+export interface ReceivedEmailSummaryItemAuthentication {
+  spf: string;
+  dkim: string;
+  dmarc: string;
+}
+
+/** SendingHealth is a resource of meeng's API. */
+export interface SendingHealth {
+  status: string;
+  known: boolean;
+  checkedAt: string | null;
+  summary: string;
+  causes: SendingHealthCause[];
+  listings: SendingHealthListing[];
+  refusalsLast24Hours: number;
+  refusalsLimit: number;
+  whatWeAreDoing: string;
+  whatItMeans: string;
+}
+
+/** One item of causes in SendingHealth. */
+export interface SendingHealthCause {
+  code: string;
+  message: string;
+}
+
+/** One item of listings in SendingHealth. */
+export interface SendingHealthListing {
+  kind: string;
+  target: string;
+  lists: string[];
 }
 
 /** The data of webhook.test, which the dashboard sends to try an endpoint. */

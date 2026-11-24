@@ -194,6 +194,25 @@ final class EmailOpenedWebhookEvent extends WebhookEvent {
   final EmailOpenedPayload data;
 }
 
+/// The events that carry an EmailReceivedPayload.
+final class EmailReceivedWebhookEvent extends WebhookEvent {
+  const EmailReceivedWebhookEvent({
+    required super.id,
+    required super.type,
+    required super.createdAt,
+    super.version,
+    super.teamId,
+    super.attempt,
+    required this.data,
+  });
+
+  /// The event types this class carries.
+  static const types = {'email.received'};
+
+  /// What the event carries.
+  final EmailReceivedPayload data;
+}
+
 /// The events that carry an EmailSuppressedPayload.
 final class EmailSuppressedWebhookEvent extends WebhookEvent {
   const EmailSuppressedWebhookEvent({
@@ -412,6 +431,17 @@ class Webhooks {
           teamId: teamId,
           attempt: attempt,
           data: EmailOpenedPayload.fromJson(readObject(data)),
+        );
+      }
+      if (EmailReceivedWebhookEvent.types.contains(type)) {
+        return EmailReceivedWebhookEvent(
+          id: id,
+          type: type,
+          createdAt: createdAt,
+          version: version,
+          teamId: teamId,
+          attempt: attempt,
+          data: EmailReceivedPayload.fromJson(readObject(data)),
         );
       }
       if (EmailSuppressedWebhookEvent.types.contains(type)) {

@@ -51,6 +51,11 @@ Campos opcionais do corpo são ponteiros; campos que a API pode devolver como `n
 - `Update`: reagenda um e-mail que ainda não saiu.
 - `Cancel`: cancela um e-mail agendado.
 
+### `client.ReceivedEmails`
+
+- `List`: lista os e-mails recebidos nos domínios que recebem, do mais novo ao mais velho.
+- `Get`: lê um e-mail recebido com o texto, o HTML e os cabeçalhos.
+
 ### `client.Domains`
 
 - `List`: lista os domínios de envio do time.
@@ -92,6 +97,7 @@ Campos opcionais do corpo são ponteiros; campos que a API pode devolver como `n
 
 - `EmailTimeSeries`: conta e-mails por dia nos últimos 7 ou 30 dias.
 - `ReputationMetrics`: lê as taxas de rejeição e de reclamação da reputação de envio.
+- `SendingHealth`: diz se os endereços e os domínios de envio da plataforma estão em lista de bloqueio ou recusados pela reputação.
 
 Os parâmetros de caminho são strings; os filtros de listagem são a struct `<Recurso><Método>Query` (campo zero é omitido, e `DomainID` é uma lista que vira um `domainId` por valor).
 
@@ -201,7 +207,7 @@ case *meeng.EmailWebhookEvent:
 
 A assinatura é `v1=` mais o HMAC-SHA256, em hexadecimal, de `{timestamp}.{corpo}` com o segredo do webhook; o timestamp vem em milissegundos. A tolerância padrão é de 5 minutos (`WithWebhookTolerance`; negativa desliga a checagem; `WithWebhookSecret` troca o segredo de uma checagem). Os cabeçalhos são `X-Meeng-Signature`, `X-Meeng-Timestamp`, `X-Meeng-Event` e `X-Meeng-Call`.
 
-Eventos: `contact.created`, `contact.updated`, `contact.deleted`, `domain.created`, `domain.verified`, `domain.updated`, `domain.deleted`, `email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.cancelled`, `email.bounced`, `email.clicked`, `email.failed`, `email.opened`, `email.suppressed`, `webhook.test`. Um tipo que o SDK não conhece vira `*meeng.UnknownWebhookEvent`.
+Eventos: `contact.created`, `contact.updated`, `contact.deleted`, `domain.created`, `domain.verified`, `domain.updated`, `domain.deleted`, `email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.cancelled`, `email.bounced`, `email.clicked`, `email.failed`, `email.opened`, `email.received`, `email.suppressed`, `webhook.test`. Um tipo que o SDK não conhece vira `*meeng.UnknownWebhookEvent`.
 
 ## Desenvolvimento
 

@@ -1188,6 +1188,102 @@ public struct EmailOpenedPayload: Codable, Sendable, Hashable {
     }
 }
 
+/// One file of a received email, described: its content is not kept.
+public struct EmailReceivedAttachment: Codable, Sendable, Hashable {
+    public let id: String
+    public let filename: String
+    public let contentType: String
+    public let contentDisposition: String
+    public let contentID: String?
+    public let size: Int
+
+    public init(id: String, filename: String, contentType: String, contentDisposition: String, size: Int, contentID: String? = nil) {
+        self.id = id
+        self.filename = filename
+        self.contentType = contentType
+        self.contentDisposition = contentDisposition
+        self.contentID = contentID
+        self.size = size
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case filename
+        case contentType
+        case contentDisposition
+        case contentID = "contentId"
+        case size
+    }
+}
+
+/// What the receiving node found about the sender: pass, fail, softfail, neutral, none, temperror or permerror.
+public struct EmailReceivedAuthentication: Codable, Sendable, Hashable {
+    public let spf: String
+    public let dkim: String
+    public let dmarc: String
+
+    public init(spf: String, dkim: String, dmarc: String) {
+        self.spf = spf
+        self.dkim = dkim
+        self.dmarc = dmarc
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case spf
+        case dkim
+        case dmarc
+    }
+}
+
+/// The data of email.received: who wrote to whom, about what and what arrived with it. The text, the HTML and the headers are not in it (read them with receivedEmails.get), and neither is any file: an attachment is described, never carried.
+public struct EmailReceivedPayload: Codable, Sendable, Hashable {
+    public let id: String
+    public let from: String
+    public let to: [String]
+    public let cc: [String]
+    public let bcc: [String]
+    public let replyTo: [String]
+    public let receivedFor: [String]
+    public let subject: String
+    public let messageID: String
+    public let domainID: Int
+    public let occurredAt: String
+    public let attachments: [EmailReceivedAttachment]
+    public let authentication: EmailReceivedAuthentication
+
+    public init(id: String, from: String, to: [String], cc: [String], bcc: [String], replyTo: [String], receivedFor: [String], subject: String, messageID: String, domainID: Int, occurredAt: String, attachments: [EmailReceivedAttachment], authentication: EmailReceivedAuthentication) {
+        self.id = id
+        self.from = from
+        self.to = to
+        self.cc = cc
+        self.bcc = bcc
+        self.replyTo = replyTo
+        self.receivedFor = receivedFor
+        self.subject = subject
+        self.messageID = messageID
+        self.domainID = domainID
+        self.occurredAt = occurredAt
+        self.attachments = attachments
+        self.authentication = authentication
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case from
+        case to
+        case cc
+        case bcc
+        case replyTo
+        case receivedFor
+        case subject
+        case messageID = "messageId"
+        case domainID = "domainId"
+        case occurredAt
+        case attachments
+        case authentication
+    }
+}
+
 /// The data of email.suppressed: the email and why it was not sent.
 public struct EmailSuppressedPayload: Codable, Sendable, Hashable {
     public let id: String
@@ -1383,6 +1479,316 @@ public struct EmailsUpdateResponse: Codable, Sendable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case emailID = "emailId"
+    }
+}
+
+/// ReceivedEmail is a resource of meeng's API.
+public struct ReceivedEmail: Codable, Sendable, Hashable {
+    public let id: String
+    public let from: String
+    public let to: [String]
+    public let cc: [String]
+    public let bcc: [String]
+    public let replyTo: [String]
+    public let receivedFor: [String]
+    public let subject: String
+    public let messageID: String
+    public let inReplyTo: String
+    public let domainID: Int
+    public let size: Int
+    public let truncated: Bool
+    public let attachments: [ReceivedEmailAttachment]
+    public let authentication: ReceivedEmailAuthentication
+    public let createdAt: String
+    public let html: String?
+    public let text: String?
+    public let headers: [String: String]
+
+    public init(id: String, from: String, to: [String], cc: [String], bcc: [String], replyTo: [String], receivedFor: [String], subject: String, messageID: String, inReplyTo: String, domainID: Int, size: Int, truncated: Bool, attachments: [ReceivedEmailAttachment], authentication: ReceivedEmailAuthentication, createdAt: String, html: String?, text: String?, headers: [String: String]) {
+        self.id = id
+        self.from = from
+        self.to = to
+        self.cc = cc
+        self.bcc = bcc
+        self.replyTo = replyTo
+        self.receivedFor = receivedFor
+        self.subject = subject
+        self.messageID = messageID
+        self.inReplyTo = inReplyTo
+        self.domainID = domainID
+        self.size = size
+        self.truncated = truncated
+        self.attachments = attachments
+        self.authentication = authentication
+        self.createdAt = createdAt
+        self.html = html
+        self.text = text
+        self.headers = headers
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case from
+        case to
+        case cc
+        case bcc
+        case replyTo
+        case receivedFor
+        case subject
+        case messageID = "messageId"
+        case inReplyTo
+        case domainID = "domainId"
+        case size
+        case truncated
+        case attachments
+        case authentication
+        case createdAt
+        case html
+        case text
+        case headers
+    }
+}
+
+/// One item of attachments in ReceivedEmail.
+public struct ReceivedEmailAttachment: Codable, Sendable, Hashable {
+    public let id: String
+    public let filename: String
+    public let contentType: String
+    public let contentDisposition: String
+    public let contentID: String?
+    public let size: Int
+
+    public init(id: String, filename: String, contentType: String, contentDisposition: String, contentID: String?, size: Int) {
+        self.id = id
+        self.filename = filename
+        self.contentType = contentType
+        self.contentDisposition = contentDisposition
+        self.contentID = contentID
+        self.size = size
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case filename
+        case contentType
+        case contentDisposition
+        case contentID = "contentId"
+        case size
+    }
+}
+
+/// The authentication of ReceivedEmail.
+public struct ReceivedEmailAuthentication: Codable, Sendable, Hashable {
+    public let spf: String
+    public let dkim: String
+    public let dmarc: String
+
+    public init(spf: String, dkim: String, dmarc: String) {
+        self.spf = spf
+        self.dkim = dkim
+        self.dmarc = dmarc
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case spf
+        case dkim
+        case dmarc
+    }
+}
+
+/// ReceivedEmailSummary is a resource of meeng's API.
+public struct ReceivedEmailSummary: Codable, Sendable, Hashable {
+    public let data: [ReceivedEmailSummaryItem]
+    public let count: Int
+
+    public init(data: [ReceivedEmailSummaryItem], count: Int) {
+        self.data = data
+        self.count = count
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case data
+        case count
+    }
+}
+
+/// One item of data in ReceivedEmailSummary.
+public struct ReceivedEmailSummaryItem: Codable, Sendable, Hashable {
+    public let id: String
+    public let from: String
+    public let to: [String]
+    public let cc: [String]
+    public let bcc: [String]
+    public let replyTo: [String]
+    public let receivedFor: [String]
+    public let subject: String
+    public let messageID: String
+    public let inReplyTo: String
+    public let domainID: Int
+    public let size: Int
+    public let truncated: Bool
+    public let attachments: [ReceivedEmailSummaryItemAttachment]
+    public let authentication: ReceivedEmailSummaryItemAuthentication
+    public let createdAt: String
+
+    public init(id: String, from: String, to: [String], cc: [String], bcc: [String], replyTo: [String], receivedFor: [String], subject: String, messageID: String, inReplyTo: String, domainID: Int, size: Int, truncated: Bool, attachments: [ReceivedEmailSummaryItemAttachment], authentication: ReceivedEmailSummaryItemAuthentication, createdAt: String) {
+        self.id = id
+        self.from = from
+        self.to = to
+        self.cc = cc
+        self.bcc = bcc
+        self.replyTo = replyTo
+        self.receivedFor = receivedFor
+        self.subject = subject
+        self.messageID = messageID
+        self.inReplyTo = inReplyTo
+        self.domainID = domainID
+        self.size = size
+        self.truncated = truncated
+        self.attachments = attachments
+        self.authentication = authentication
+        self.createdAt = createdAt
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case from
+        case to
+        case cc
+        case bcc
+        case replyTo
+        case receivedFor
+        case subject
+        case messageID = "messageId"
+        case inReplyTo
+        case domainID = "domainId"
+        case size
+        case truncated
+        case attachments
+        case authentication
+        case createdAt
+    }
+}
+
+/// One item of attachments in ReceivedEmailSummaryItem.
+public struct ReceivedEmailSummaryItemAttachment: Codable, Sendable, Hashable {
+    public let id: String
+    public let filename: String
+    public let contentType: String
+    public let contentDisposition: String
+    public let contentID: String?
+    public let size: Int
+
+    public init(id: String, filename: String, contentType: String, contentDisposition: String, contentID: String?, size: Int) {
+        self.id = id
+        self.filename = filename
+        self.contentType = contentType
+        self.contentDisposition = contentDisposition
+        self.contentID = contentID
+        self.size = size
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case filename
+        case contentType
+        case contentDisposition
+        case contentID = "contentId"
+        case size
+    }
+}
+
+/// The authentication of ReceivedEmailSummaryItem.
+public struct ReceivedEmailSummaryItemAuthentication: Codable, Sendable, Hashable {
+    public let spf: String
+    public let dkim: String
+    public let dmarc: String
+
+    public init(spf: String, dkim: String, dmarc: String) {
+        self.spf = spf
+        self.dkim = dkim
+        self.dmarc = dmarc
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case spf
+        case dkim
+        case dmarc
+    }
+}
+
+/// SendingHealth is a resource of meeng's API.
+public struct SendingHealth: Codable, Sendable, Hashable {
+    public let status: String
+    public let known: Bool
+    public let checkedAt: String?
+    public let summary: String
+    public let causes: [SendingHealthCause]
+    public let listings: [SendingHealthListing]
+    public let refusalsLast24Hours: Int
+    public let refusalsLimit: Int
+    public let whatWeAreDoing: String
+    public let whatItMeans: String
+
+    public init(status: String, known: Bool, checkedAt: String?, summary: String, causes: [SendingHealthCause], listings: [SendingHealthListing], refusalsLast24Hours: Int, refusalsLimit: Int, whatWeAreDoing: String, whatItMeans: String) {
+        self.status = status
+        self.known = known
+        self.checkedAt = checkedAt
+        self.summary = summary
+        self.causes = causes
+        self.listings = listings
+        self.refusalsLast24Hours = refusalsLast24Hours
+        self.refusalsLimit = refusalsLimit
+        self.whatWeAreDoing = whatWeAreDoing
+        self.whatItMeans = whatItMeans
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case status
+        case known
+        case checkedAt
+        case summary
+        case causes
+        case listings
+        case refusalsLast24Hours
+        case refusalsLimit
+        case whatWeAreDoing
+        case whatItMeans
+    }
+}
+
+/// One item of causes in SendingHealth.
+public struct SendingHealthCause: Codable, Sendable, Hashable {
+    public let code: String
+    public let message: String
+
+    public init(code: String, message: String) {
+        self.code = code
+        self.message = message
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case code
+        case message
+    }
+}
+
+/// One item of listings in SendingHealth.
+public struct SendingHealthListing: Codable, Sendable, Hashable {
+    public let kind: String
+    public let target: String
+    public let lists: [String]
+
+    public init(kind: String, target: String, lists: [String]) {
+        self.kind = kind
+        self.target = target
+        self.lists = lists
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case kind
+        case target
+        case lists
     }
 }
 

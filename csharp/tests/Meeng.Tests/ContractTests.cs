@@ -41,6 +41,8 @@ public class ContractTests
         try { await meeng.Emails.ListAsync(new EmailsListQuery { Page = 2, Limit = 10, StartDate = "2026-11-01T00:00:00Z", EndDate = "2026-11-30T00:00:00Z", DomainId = ["1", "2"] }); } catch (Exception e) { failures.Add("emails.list: " + e.Message); }
         try { await meeng.Emails.UpdateAsync("id_emailid", new EmailsUpdateParams { ScheduledAt = "2026-12-01T09:00:00Z" }); } catch (Exception e) { failures.Add("emails.update: " + e.Message); }
         try { await meeng.Emails.CancelAsync("id_emailid"); } catch (Exception e) { failures.Add("emails.cancel: " + e.Message); }
+        try { await meeng.ReceivedEmails.ListAsync(new ReceivedEmailsListQuery { Page = 2, Limit = 10, StartDate = "2026-11-01T00:00:00Z", EndDate = "2026-11-30T00:00:00Z", DomainId = ["1", "2"], To = "suporte@inbox.example.com" }); } catch (Exception e) { failures.Add("receivedEmails.list: " + e.Message); }
+        try { await meeng.ReceivedEmails.GetAsync("id_emailid"); } catch (Exception e) { failures.Add("receivedEmails.get: " + e.Message); }
         try { await meeng.Domains.ListAsync(); } catch (Exception e) { failures.Add("domains.list: " + e.Message); }
         try { await meeng.Domains.CreateAsync(new DomainsCreateParams { Name = "example.com", Region = "us-east-1" }); } catch (Exception e) { failures.Add("domains.create: " + e.Message); }
         try { await meeng.Domains.VerifyAsync("id_id"); } catch (Exception e) { failures.Add("domains.verify: " + e.Message); }
@@ -68,6 +70,7 @@ public class ContractTests
         try { await meeng.Campaigns.ResumeAsync("id_campaignid"); } catch (Exception e) { failures.Add("campaigns.resume: " + e.Message); }
         try { await meeng.Analytics.EmailTimeSeriesAsync(new AnalyticsEmailTimeSeriesQuery { Days = "7", DomainId = "1" }); } catch (Exception e) { failures.Add("analytics.emailTimeSeries: " + e.Message); }
         try { await meeng.Analytics.ReputationMetricsAsync(new AnalyticsReputationMetricsQuery { DomainId = "1" }); } catch (Exception e) { failures.Add("analytics.reputationMetrics: " + e.Message); }
+        try { await meeng.Analytics.SendingHealthAsync(); } catch (Exception e) { failures.Add("analytics.sendingHealth: " + e.Message); }
         Assert.Empty(failures);
     }
 

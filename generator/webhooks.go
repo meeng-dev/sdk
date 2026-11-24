@@ -57,6 +57,14 @@ func emailBase() []*Field {
 	}
 }
 
+func stringList(wire string, required bool) *Field {
+	return &Field{Wire: wire, Required: required, Type: &TypeRef{Kind: "array", Items: &TypeRef{Kind: "string"}}}
+}
+
+func modelList(wire, model string, required bool) *Field {
+	return &Field{Wire: wire, Required: required, Type: &TypeRef{Kind: "array", Items: &TypeRef{Kind: "model", Model: model}}}
+}
+
 func emailWith(name, description string, extra ...*Field) *Model {
 	return &Model{Name: name, Description: description, Fields: append(emailBase(), extra...)}
 }
@@ -87,6 +95,17 @@ func webhookSurface() ([]*WebhookGroup, []*Model, error) {
 		emailWith("EmailClickedPayload", "The data of email.clicked: the email and the click.", modelField("click", "EmailClickedClick", true)),
 		{Name: "EmailClickedClick", Description: "One click on a link of an email.", Fields: []*Field{
 			str("timestamp", true), str("url", true), str("userAgent", false), str("ip", false), str("platform", false),
+		}},
+		{Name: "EmailReceivedPayload", Description: "The data of email.received: who wrote to whom, about what and what arrived with it. The text, the HTML and the headers are not in it (read them with receivedEmails.get), and neither is any file: an attachment is described, never carried.", Fields: []*Field{
+			str("id", true), str("from", true), stringList("to", true), stringList("cc", true), stringList("bcc", true), stringList("replyTo", true),
+			stringList("receivedFor", true), str("subject", true), str("messageId", true), integer("domainId", true, false), str("occurredAt", true),
+			modelList("attachments", "EmailReceivedAttachment", true), modelField("authentication", "EmailReceivedAuthentication", true),
+		}},
+		{Name: "EmailReceivedAttachment", Description: "One file of a received email, described: its content is not kept.", Fields: []*Field{
+			str("id", true), str("filename", true), str("contentType", true), str("contentDisposition", true), nullableStr("contentId"), integer("size", true, false),
+		}},
+		{Name: "EmailReceivedAuthentication", Description: "What the receiving node found about the sender: pass, fail, softfail, neutral, none, temperror or permerror.", Fields: []*Field{
+			str("spf", true), str("dkim", true), str("dmarc", true),
 		}},
 		{Name: "ContactPayload", Description: "The data of the contact events.", Fields: []*Field{
 			str("id", true), str("email", true), str("contactBookId", true), flag("subscribed", true), anyMap("properties", true),
@@ -119,6 +138,7 @@ func webhookSurface() ([]*WebhookGroup, []*Model, error) {
 		group("EmailClicked", "EmailClickedPayload", "email.clicked"),
 		group("EmailFailed", "EmailFailedPayload", "email.failed"),
 		group("EmailOpened", "EmailOpenedPayload", "email.opened"),
+		group("EmailReceived", "EmailReceivedPayload", "email.received"),
 		group("EmailSuppressed", "EmailSuppressedPayload", "email.suppressed"),
 		group("Test", "WebhookTestPayload", "webhook.test"),
 	}

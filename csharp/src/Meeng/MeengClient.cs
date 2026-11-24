@@ -88,6 +88,7 @@ public sealed class MeengClient
         http = options.HttpClient
             ?? (options.Handler is null ? SharedHttp : new HttpClient(options.Handler, disposeHandler: false) { Timeout = System.Threading.Timeout.InfiniteTimeSpan });
         Emails = new EmailsService(this);
+        ReceivedEmails = new ReceivedEmailsService(this);
         Domains = new DomainsService(this);
         Contacts = new ContactsService(this);
         ContactBooks = new ContactBooksService(this);
@@ -97,6 +98,9 @@ public sealed class MeengClient
 
     /// <summary>The API's emails.</summary>
     public EmailsService Emails { get; }
+
+    /// <summary>The API's receivedEmails.</summary>
+    public ReceivedEmailsService ReceivedEmails { get; }
 
     /// <summary>The API's domains.</summary>
     public DomainsService Domains { get; }

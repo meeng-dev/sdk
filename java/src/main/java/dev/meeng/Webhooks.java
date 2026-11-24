@@ -178,6 +178,8 @@ public final class Webhooks {
                 read = EmailFailedWebhookEvent.fromJson(id, type, createdAt, data);
             } else if (EmailOpenedWebhookEvent.TYPES.contains(type)) {
                 read = EmailOpenedWebhookEvent.fromJson(id, type, createdAt, data);
+            } else if (EmailReceivedWebhookEvent.TYPES.contains(type)) {
+                read = EmailReceivedWebhookEvent.fromJson(id, type, createdAt, data);
             } else if (EmailSuppressedWebhookEvent.TYPES.contains(type)) {
                 read = EmailSuppressedWebhookEvent.fromJson(id, type, createdAt, data);
             } else if (TestWebhookEvent.TYPES.contains(type)) {

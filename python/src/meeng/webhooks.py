@@ -112,6 +112,18 @@ class EmailOpenedWebhookEvent(TypedDict):
     attempt: NotRequired[int]
 
 
+class EmailReceivedWebhookEvent(TypedDict):
+    """The events that carry an EmailReceivedPayload."""
+
+    id: str
+    type: Literal["email.received"]
+    createdAt: str
+    data: models.EmailReceivedPayload
+    version: NotRequired[str]
+    teamId: NotRequired[int]
+    attempt: NotRequired[int]
+
+
 class EmailSuppressedWebhookEvent(TypedDict):
     """The events that carry an EmailSuppressedPayload."""
 
@@ -136,7 +148,7 @@ class TestWebhookEvent(TypedDict):
     attempt: NotRequired[int]
 
 
-WebhookEvent = ContactWebhookEvent | DomainWebhookEvent | EmailWebhookEvent | EmailBouncedWebhookEvent | EmailClickedWebhookEvent | EmailFailedWebhookEvent | EmailOpenedWebhookEvent | EmailSuppressedWebhookEvent | TestWebhookEvent
+WebhookEvent = ContactWebhookEvent | DomainWebhookEvent | EmailWebhookEvent | EmailBouncedWebhookEvent | EmailClickedWebhookEvent | EmailFailedWebhookEvent | EmailOpenedWebhookEvent | EmailReceivedWebhookEvent | EmailSuppressedWebhookEvent | TestWebhookEvent
 """A webhook meeng sent, verified: a union discriminated by ``type``."""
 
 ContactWebhookEventType = Literal["contact.created", "contact.updated", "contact.deleted"]
@@ -146,10 +158,11 @@ EmailBouncedWebhookEventType = Literal["email.bounced"]
 EmailClickedWebhookEventType = Literal["email.clicked"]
 EmailFailedWebhookEventType = Literal["email.failed"]
 EmailOpenedWebhookEventType = Literal["email.opened"]
+EmailReceivedWebhookEventType = Literal["email.received"]
 EmailSuppressedWebhookEventType = Literal["email.suppressed"]
 TestWebhookEventType = Literal["webhook.test"]
 
-WebhookEventType = Literal["contact.created", "contact.updated", "contact.deleted", "domain.created", "domain.verified", "domain.updated", "domain.deleted", "email.queued", "email.sent", "email.delivery_delayed", "email.delivered", "email.rejected", "email.rendering_failure", "email.complained", "email.cancelled", "email.bounced", "email.clicked", "email.failed", "email.opened", "email.suppressed", "webhook.test"]
+WebhookEventType = Literal["contact.created", "contact.updated", "contact.deleted", "domain.created", "domain.verified", "domain.updated", "domain.deleted", "email.queued", "email.sent", "email.delivery_delayed", "email.delivered", "email.rejected", "email.rendering_failure", "email.complained", "email.cancelled", "email.bounced", "email.clicked", "email.failed", "email.opened", "email.received", "email.suppressed", "webhook.test"]
 
 
 class Webhooks:

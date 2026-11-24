@@ -93,6 +93,46 @@ class EmailsService {
   }
 }
 
+/// The API's receivedEmails.
+class ReceivedEmailsService {
+  const ReceivedEmailsService(this._client);
+
+  final Requester _client;
+
+  /// Lists the emails received at the domains that receive, newest first.
+  Future<ReceivedEmailSummary> list({
+    int? page,
+    int? limit,
+    String? startDate,
+    String? endDate,
+    List<String>? domainId,
+    String? to,
+  }) async {
+    final data = await _client.request(
+      'GET',
+      '/v1/emails/receiving',
+      query: {
+        'page': page,
+        'limit': limit,
+        'startDate': startDate,
+        'endDate': endDate,
+        'domainId': domainId,
+        'to': to,
+      },
+    );
+    return ReceivedEmailSummary.fromJson(readObject(data));
+  }
+
+  /// Reads one received email with its text, HTML and headers.
+  Future<ReceivedEmail> get(String emailId) async {
+    final data = await _client.request(
+      'GET',
+      '/v1/emails/receiving/${Uri.encodeComponent(emailId)}',
+    );
+    return ReceivedEmail.fromJson(readObject(data));
+  }
+}
+
 /// The API's domains.
 class DomainsService {
   const DomainsService(this._client);
@@ -420,5 +460,11 @@ class AnalyticsService {
       query: {'domainId': domainId},
     );
     return AnalyticsReputationMetricsResponse.fromJson(readObject(data));
+  }
+
+  /// Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+  Future<SendingHealth> sendingHealth() async {
+    final data = await _client.request('GET', '/v1/analytics/sending-health');
+    return SendingHealth.fromJson(readObject(data));
   }
 }

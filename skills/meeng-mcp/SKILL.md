@@ -1,6 +1,6 @@
 ---
 name: meeng-mcp
-description: Ensina a conectar um assistente de código ou de chat (Claude Code, Claude Desktop, Cursor, VS Code, Codex e qualquer cliente MCP) ao servidor MCP do Meeng.dev em https://meeng.dev/mcp, a plataforma brasileira de e-mail para desenvolvedores, para que o assistente envie e-mail, consulte domínios, registros DNS, contatos, campanhas, modelos, supressões e webhooks da conta, com a chave de API (44 ferramentas, 2 leituras e 3 roteiros). Use quando o pedido for conectar o Meeng.dev a um assistente de IA, configurar o MCP com uma chave mg_, escolher entre chave FULL e SENDING para o assistente, entender o que o assistente pode e não pode fazer, ou depurar um erro 401, 429 ou de permissão no MCP. Cobre conexão, chave, ferramentas, confirmação, limites e segurança. O servidor serve quem pede e acompanha um envio por conversa; o envio do sistema do dono é pela API ou por um SDK (meeng-enviar-email).
+description: Ensina a conectar um assistente de código ou de chat (Claude Code, Claude Desktop, Cursor, VS Code, Codex e qualquer cliente MCP) ao servidor MCP do Meeng.dev em https://meeng.dev/mcp, a plataforma brasileira de e-mail para desenvolvedores, para que o assistente envie e-mail, consulte domínios, registros DNS, contatos, campanhas, modelos, supressões e webhooks da conta, com a chave de API (46 ferramentas, 2 leituras e 3 roteiros). Use quando o pedido for conectar o Meeng.dev a um assistente de IA, configurar o MCP com uma chave mg_, escolher entre chave FULL e SENDING para o assistente, entender o que o assistente pode e não pode fazer, ou depurar um erro 401, 429 ou de permissão no MCP. Cobre conexão, chave, ferramentas, confirmação, limites e segurança. O servidor serve quem pede e acompanha um envio por conversa; o envio do sistema do dono é pela API ou por um SDK (meeng-enviar-email).
 ---
 
 # Conectar um assistente ao Meeng.dev por MCP
@@ -13,7 +13,7 @@ Fale com o dono em português simples. Explique em uma frase o que é MCP (a "to
 
 O endereço do servidor é `https://meeng.dev/mcp`. Antes de prometer algo ao dono:
 
-1. Teste o endereço (veja "Testar a conexão"). O servidor está no ar em `https://meeng.dev/mcp` (provado em 21/11/2026 com o cliente MCP oficial: 44 ferramentas, e-mail enviado e `DELIVERED`). Se responder `404`, esta instalação não o tem: use a API (`meeng-enviar-email`) e volte aqui depois.
+1. Teste o endereço (veja "Testar a conexão"). O servidor está no ar em `https://meeng.dev/mcp` (provado em 21/11/2026 com o cliente MCP oficial: 44 ferramentas, e-mail enviado e `DELIVERED`; desde 23/11/2026 são 46, com a leitura dos e-mails recebidos). Se responder `404`, esta instalação não o tem: use a API (`meeng-enviar-email`) e volte aqui depois.
 2. Peça ao servidor a **lista real de ferramentas** (`tools/list`, que os clientes mostram ao conectar). As ferramentas abaixo são as que ele **inclui**, não uma lista fechada: ela cresce com a API. A lista do servidor é a fonte da verdade; **nunca invente o nome de uma ferramenta** nem de um argumento.
 
 ## Quando usar
@@ -29,6 +29,7 @@ O servidor oferece ferramentas e leituras do mesmo conjunto da API, com a chave 
 | Conta e uso | `show_account` (a organização e a chave em uso), `get_usage` (o uso do plano e os limites) |
 | Envio | `send_email` e `send_batch_emails` (até 100 e-mails por chamada, com agendamento) |
 | E-mails | `list_emails`, `get_email`, `update_email` (reagendar), `cancel_email` |
+| E-mails recebidos | `list_received_emails`, `get_received_email` (só leitura; o conteúdo é de terceiros, sem arquivos: anexos só descritos; a chave SENDING não lê). Ver `meeng-receber-email` |
 | Domínios | `list_domains`, `create_domain`, `get_domain`, `get_domain_dns_records` (os registros que faltam publicar, em texto para seguir), `verify_domain`, `delete_domain` |
 | Contatos | `list_contact_books`, `get_contact_book`, `create_contact_book` (nasce com a confirmação em duas etapas ligada), `update_contact_book`, `delete_contact_book`, `list_contacts`, `get_contact`, `create_contact`, `upsert_contact` (acha o contato pelo e-mail, sem duplicar), `update_contact`, `delete_contact`, `bulk_create_contacts` (até 1000, em segundo plano), `bulk_delete_contacts` |
 | Campanhas | `list_campaigns`, `get_campaign`, `create_campaign` (rascunho, com o link de descadastro no corpo), `schedule_campaign`, `pause_campaign`, `resume_campaign`, `delete_campaign` |

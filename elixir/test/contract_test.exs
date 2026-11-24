@@ -22,6 +22,8 @@ defmodule ContractTest do
     assert {:ok, _} = Meeng.Emails.list(meeng, page: 2, limit: 10, start_date: "2026-11-01T00:00:00Z", end_date: "2026-11-30T00:00:00Z", domain_id: ["1", "2"]), "emails.list"
     assert {:ok, _} = Meeng.Emails.update(meeng, "id_emailid", %{"scheduledAt" => "2026-12-01T09:00:00Z"}), "emails.update"
     assert {:ok, _} = Meeng.Emails.cancel(meeng, "id_emailid"), "emails.cancel"
+    assert {:ok, _} = Meeng.ReceivedEmails.list(meeng, page: 2, limit: 10, start_date: "2026-11-01T00:00:00Z", end_date: "2026-11-30T00:00:00Z", domain_id: ["1", "2"], to: "suporte@inbox.example.com"), "receivedEmails.list"
+    assert {:ok, _} = Meeng.ReceivedEmails.get(meeng, "id_emailid"), "receivedEmails.get"
     assert {:ok, _} = Meeng.Domains.list(meeng), "domains.list"
     assert {:ok, _} = Meeng.Domains.create(meeng, %{"name" => "example.com", "region" => "us-east-1"}), "domains.create"
     assert {:ok, _} = Meeng.Domains.verify(meeng, "id_id"), "domains.verify"
@@ -49,6 +51,7 @@ defmodule ContractTest do
     assert {:ok, _} = Meeng.Campaigns.resume(meeng, "id_campaignid"), "campaigns.resume"
     assert {:ok, _} = Meeng.Analytics.email_time_series(meeng, days: "7", domain_id: "1"), "analytics.emailTimeSeries"
     assert {:ok, _} = Meeng.Analytics.reputation_metrics(meeng, domain_id: "1"), "analytics.reputationMetrics"
+    assert {:ok, _} = Meeng.Analytics.sending_health(meeng), "analytics.sendingHealth"
   end
 
   test "a refusal is a typed error", %{meeng: meeng} do

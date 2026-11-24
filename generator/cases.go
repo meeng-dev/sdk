@@ -56,6 +56,7 @@ var queryValues = map[string]string{
 	"emails":    "a@example.com",
 	"ids":       "c1,c2",
 	"search":    "news",
+	"to":        "suporte@inbox.example.com",
 }
 
 // ContractCalls are the calls of the contract test, one for each method, in

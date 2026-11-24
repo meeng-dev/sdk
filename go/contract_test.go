@@ -43,6 +43,12 @@ func TestEveryMethodMakesTheCallTheContractDescribes(t *testing.T) {
 	if _, err := client.Emails.Cancel(ctx, "id_emailid"); err != nil {
 		t.Errorf("emails.cancel: %v", err)
 	}
+	if _, err := client.ReceivedEmails.List(ctx, &ReceivedEmailsListQuery{Page: 2, Limit: 10, StartDate: "2026-11-01T00:00:00Z", EndDate: "2026-11-30T00:00:00Z", DomainID: []string{"1", "2"}, To: "suporte@inbox.example.com"}); err != nil {
+		t.Errorf("receivedEmails.list: %v", err)
+	}
+	if _, err := client.ReceivedEmails.Get(ctx, "id_emailid"); err != nil {
+		t.Errorf("receivedEmails.get: %v", err)
+	}
 	if _, err := client.Domains.List(ctx); err != nil {
 		t.Errorf("domains.list: %v", err)
 	}
@@ -123,6 +129,9 @@ func TestEveryMethodMakesTheCallTheContractDescribes(t *testing.T) {
 	}
 	if _, err := client.Analytics.ReputationMetrics(ctx, &AnalyticsReputationMetricsQuery{DomainID: "1"}); err != nil {
 		t.Errorf("analytics.reputationMetrics: %v", err)
+	}
+	if _, err := client.Analytics.SendingHealth(ctx); err != nil {
+		t.Errorf("analytics.sendingHealth: %v", err)
 	}
 }
 

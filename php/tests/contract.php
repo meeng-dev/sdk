@@ -52,6 +52,16 @@ $tests['contract: every method makes the call the contract describes'] = $contra
         check(false, 'emails.cancel' . ': ' . $e->getMessage());
     }
     try {
+        $meeng->receivedEmails->list(['page' => 2, 'limit' => 10, 'startDate' => '2026-11-01T00:00:00Z', 'endDate' => '2026-11-30T00:00:00Z', 'domainId' => ['1', '2'], 'to' => 'suporte@inbox.example.com']);
+    } catch (MeengException $e) {
+        check(false, 'receivedEmails.list' . ': ' . $e->getMessage());
+    }
+    try {
+        $meeng->receivedEmails->get('id_emailid');
+    } catch (MeengException $e) {
+        check(false, 'receivedEmails.get' . ': ' . $e->getMessage());
+    }
+    try {
         $meeng->domains->list();
     } catch (MeengException $e) {
         check(false, 'domains.list' . ': ' . $e->getMessage());
@@ -185,6 +195,11 @@ $tests['contract: every method makes the call the contract describes'] = $contra
         $meeng->analytics->reputationMetrics(['domainId' => '1']);
     } catch (MeengException $e) {
         check(false, 'analytics.reputationMetrics' . ': ' . $e->getMessage());
+    }
+    try {
+        $meeng->analytics->sendingHealth();
+    } catch (MeengException $e) {
+        check(false, 'analytics.sendingHealth' . ': ' . $e->getMessage());
     }
 });
 

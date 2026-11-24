@@ -100,6 +100,42 @@ module Meeng
     end
   end
 
+  # The API's receivedEmails.
+  class ReceivedEmailsService
+    def initialize(client)
+      @client = client
+    end
+
+    # Lists the emails received at the domains that receive, newest first.
+    #
+    # @param page [Integer, nil] The page, from 1.
+    # @param limit [Integer, nil] The items a page: 1 to 100, 50 by default.
+    # @param start_date [String, nil] Only emails created at or after this time (RFC 3339).
+    # @param end_date [String, nil] Only emails created at or before this time (RFC 3339).
+    # @param domain_id [String, Array<String>, nil] Only emails of these domains; a list sends one domainId for each value.
+    # @param to [String, nil] Endereços de destino, separados por vírgula.
+    # @return [Hash]
+    def list(page: nil, limit: nil, start_date: nil, end_date: nil, domain_id: nil, to: nil)
+      query = {
+        "page" => page,
+        "limit" => limit,
+        "startDate" => start_date,
+        "endDate" => end_date,
+        "domainId" => domain_id,
+        "to" => to,
+      }
+      @client.request("GET", "/v1/emails/receiving", query: query)
+    end
+
+    # Reads one received email with its text, HTML and headers.
+    #
+    # @param emailId [String, Integer]
+    # @return [Hash]
+    def get(emailId)
+      @client.request("GET", "/v1/emails/receiving/#{Meeng.segment(emailId)}")
+    end
+  end
+
   # The API's domains.
   class DomainsService
     def initialize(client)
@@ -436,6 +472,13 @@ module Meeng
         "domainId" => domain_id,
       }
       @client.request("GET", "/v1/analytics/reputation-metrics", query: query)
+    end
+
+    # Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+    #
+    # @return [Hash]
+    def sending_health()
+      @client.request("GET", "/v1/analytics/sending-health")
     end
   end
 end

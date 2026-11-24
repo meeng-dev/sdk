@@ -548,6 +548,40 @@ type EmailOpenedPayload struct {
 	Open       EmailOpenedOpen `json:"open"`
 }
 
+// One file of a received email, described: its content is not kept.
+type EmailReceivedAttachment struct {
+	ID                 string  `json:"id"`
+	Filename           string  `json:"filename"`
+	ContentType        string  `json:"contentType"`
+	ContentDisposition string  `json:"contentDisposition"`
+	ContentID          *string `json:"contentId,omitempty"`
+	Size               int64   `json:"size"`
+}
+
+// What the receiving node found about the sender: pass, fail, softfail, neutral, none, temperror or permerror.
+type EmailReceivedAuthentication struct {
+	SPF   string `json:"spf"`
+	DKIM  string `json:"dkim"`
+	Dmarc string `json:"dmarc"`
+}
+
+// The data of email.received: who wrote to whom, about what and what arrived with it. The text, the HTML and the headers are not in it (read them with receivedEmails.get), and neither is any file: an attachment is described, never carried.
+type EmailReceivedPayload struct {
+	ID             string                      `json:"id"`
+	From           string                      `json:"from"`
+	To             []string                    `json:"to"`
+	Cc             []string                    `json:"cc"`
+	Bcc            []string                    `json:"bcc"`
+	ReplyTo        []string                    `json:"replyTo"`
+	ReceivedFor    []string                    `json:"receivedFor"`
+	Subject        string                      `json:"subject"`
+	MessageID      string                      `json:"messageId"`
+	DomainID       int64                       `json:"domainId"`
+	OccurredAt     string                      `json:"occurredAt"`
+	Attachments    []EmailReceivedAttachment   `json:"attachments"`
+	Authentication EmailReceivedAuthentication `json:"authentication"`
+}
+
 // The data of email.suppressed: the email and why it was not sent.
 type EmailSuppressedPayload struct {
 	ID          string                     `json:"id"`
@@ -665,6 +699,116 @@ type EmailsUpdateParams struct {
 // EmailsUpdateResponse is a resource of meeng's API.
 type EmailsUpdateResponse struct {
 	EmailID string `json:"emailId"`
+}
+
+// ReceivedEmail is a resource of meeng's API.
+type ReceivedEmail struct {
+	ID             string                      `json:"id"`
+	From           string                      `json:"from"`
+	To             []string                    `json:"to"`
+	Cc             []string                    `json:"cc"`
+	Bcc            []string                    `json:"bcc"`
+	ReplyTo        []string                    `json:"replyTo"`
+	ReceivedFor    []string                    `json:"receivedFor"`
+	Subject        string                      `json:"subject"`
+	MessageID      string                      `json:"messageId"`
+	InReplyTo      string                      `json:"inReplyTo"`
+	DomainID       int64                       `json:"domainId"`
+	Size           int64                       `json:"size"`
+	Truncated      bool                        `json:"truncated"`
+	Attachments    []ReceivedEmailAttachment   `json:"attachments"`
+	Authentication ReceivedEmailAuthentication `json:"authentication"`
+	CreatedAt      string                      `json:"createdAt"`
+	HTML           *string                     `json:"html"`
+	Text           *string                     `json:"text"`
+	Headers        map[string]string           `json:"headers"`
+}
+
+// One item of attachments in ReceivedEmail.
+type ReceivedEmailAttachment struct {
+	ID                 string  `json:"id"`
+	Filename           string  `json:"filename"`
+	ContentType        string  `json:"contentType"`
+	ContentDisposition string  `json:"contentDisposition"`
+	ContentID          *string `json:"contentId"`
+	Size               int64   `json:"size"`
+}
+
+// The authentication of ReceivedEmail.
+type ReceivedEmailAuthentication struct {
+	SPF   string `json:"spf"`
+	DKIM  string `json:"dkim"`
+	Dmarc string `json:"dmarc"`
+}
+
+// ReceivedEmailSummary is a resource of meeng's API.
+type ReceivedEmailSummary struct {
+	Data  []ReceivedEmailSummaryItem `json:"data"`
+	Count int64                      `json:"count"`
+}
+
+// One item of data in ReceivedEmailSummary.
+type ReceivedEmailSummaryItem struct {
+	ID             string                                 `json:"id"`
+	From           string                                 `json:"from"`
+	To             []string                               `json:"to"`
+	Cc             []string                               `json:"cc"`
+	Bcc            []string                               `json:"bcc"`
+	ReplyTo        []string                               `json:"replyTo"`
+	ReceivedFor    []string                               `json:"receivedFor"`
+	Subject        string                                 `json:"subject"`
+	MessageID      string                                 `json:"messageId"`
+	InReplyTo      string                                 `json:"inReplyTo"`
+	DomainID       int64                                  `json:"domainId"`
+	Size           int64                                  `json:"size"`
+	Truncated      bool                                   `json:"truncated"`
+	Attachments    []ReceivedEmailSummaryItemAttachment   `json:"attachments"`
+	Authentication ReceivedEmailSummaryItemAuthentication `json:"authentication"`
+	CreatedAt      string                                 `json:"createdAt"`
+}
+
+// One item of attachments in ReceivedEmailSummaryItem.
+type ReceivedEmailSummaryItemAttachment struct {
+	ID                 string  `json:"id"`
+	Filename           string  `json:"filename"`
+	ContentType        string  `json:"contentType"`
+	ContentDisposition string  `json:"contentDisposition"`
+	ContentID          *string `json:"contentId"`
+	Size               int64   `json:"size"`
+}
+
+// The authentication of ReceivedEmailSummaryItem.
+type ReceivedEmailSummaryItemAuthentication struct {
+	SPF   string `json:"spf"`
+	DKIM  string `json:"dkim"`
+	Dmarc string `json:"dmarc"`
+}
+
+// SendingHealth is a resource of meeng's API.
+type SendingHealth struct {
+	Status              string                 `json:"status"`
+	Known               bool                   `json:"known"`
+	CheckedAt           *string                `json:"checkedAt"`
+	Summary             string                 `json:"summary"`
+	Causes              []SendingHealthCause   `json:"causes"`
+	Listings            []SendingHealthListing `json:"listings"`
+	RefusalsLast24Hours int64                  `json:"refusalsLast24Hours"`
+	RefusalsLimit       int64                  `json:"refusalsLimit"`
+	WhatWeAreDoing      string                 `json:"whatWeAreDoing"`
+	WhatItMeans         string                 `json:"whatItMeans"`
+}
+
+// One item of causes in SendingHealth.
+type SendingHealthCause struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+// One item of listings in SendingHealth.
+type SendingHealthListing struct {
+	Kind   string   `json:"kind"`
+	Target string   `json:"target"`
+	Lists  []string `json:"lists"`
 }
 
 // The data of webhook.test, which the dashboard sends to try an endpoint.

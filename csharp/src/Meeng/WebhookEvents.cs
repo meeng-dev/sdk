@@ -121,6 +121,21 @@ public sealed record EmailOpenedWebhookEvent(string Id, string Type, string Crea
     };
 }
 
+/// <summary>The events that carry an EmailReceivedPayload: <c>email.received</c>.</summary>
+/// <param name="Id">The event's id.</param>
+/// <param name="Type">What happened.</param>
+/// <param name="CreatedAt">When the event was created, RFC 3339.</param>
+/// <param name="Data">What the event carries.</param>
+public sealed record EmailReceivedWebhookEvent(string Id, string Type, string CreatedAt, EmailReceivedPayload Data)
+    : WebhookEvent(Id, Type, CreatedAt)
+{
+    /// <summary>The event types this record carries.</summary>
+    public static IReadOnlySet<string> Types { get; } = new HashSet<string>
+    {
+        "email.received",
+    };
+}
+
 /// <summary>The events that carry an EmailSuppressedPayload: <c>email.suppressed</c>.</summary>
 /// <param name="Id">The event's id.</param>
 /// <param name="Type">What happened.</param>

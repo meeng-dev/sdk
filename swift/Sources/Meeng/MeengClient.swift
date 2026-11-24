@@ -26,6 +26,8 @@ public final class MeengClient: Sendable {
     public static let maxRetryDelay: TimeInterval = 30
     /// The API's emails.
     public let emails: EmailsService
+    /// The API's receivedEmails.
+    public let receivedEmails: ReceivedEmailsService
     /// The API's domains.
     public let domains: DomainsService
     /// The API's contacts.
@@ -81,6 +83,7 @@ public final class MeengClient: Sendable {
         }
         url = base + MeengClient.apiPrefix
         emails = EmailsService(requester: requester)
+        receivedEmails = ReceivedEmailsService(requester: requester)
         domains = DomainsService(requester: requester)
         contacts = ContactsService(requester: requester)
         contactBooks = ContactBooksService(requester: requester)

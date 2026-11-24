@@ -27,6 +27,7 @@ use meeng::{
     EmailsListQuery,
     EmailsSendParams,
     EmailsUpdateParams,
+    ReceivedEmailsListQuery,
 };
 
 fn fake() -> Option<Client> {
@@ -70,6 +71,12 @@ fn every_method_makes_the_call_the_contract_describes() {
     }
     if let Err(error) = client.emails().cancel("id_emailid") {
         failures.push(format!("emails.cancel: {error}"));
+    }
+    if let Err(error) = client.received_emails().list(&ReceivedEmailsListQuery::new().page(2).limit(10).start_date("2026-11-01T00:00:00Z").end_date("2026-11-30T00:00:00Z").domain_id(["1", "2"]).to("suporte@inbox.example.com")) {
+        failures.push(format!("receivedEmails.list: {error}"));
+    }
+    if let Err(error) = client.received_emails().get("id_emailid") {
+        failures.push(format!("receivedEmails.get: {error}"));
     }
     if let Err(error) = client.domains().list() {
         failures.push(format!("domains.list: {error}"));
@@ -151,6 +158,9 @@ fn every_method_makes_the_call_the_contract_describes() {
     }
     if let Err(error) = client.analytics().reputation_metrics(&AnalyticsReputationMetricsQuery::new().domain_id("1")) {
         failures.push(format!("analytics.reputationMetrics: {error}"));
+    }
+    if let Err(error) = client.analytics().sending_health() {
+        failures.push(format!("analytics.sendingHealth: {error}"));
     }
     assert!(failures.is_empty(), "{failures:#?}");
 }

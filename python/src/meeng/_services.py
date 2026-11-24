@@ -55,6 +55,31 @@ class EmailsService:
         return data, error
 
 
+class ReceivedEmailsService:
+    """The API's receivedEmails."""
+
+    def __init__(self, client: Requester) -> None:
+        self._client = client
+
+    def list(self, *, page: int | None = None, limit: int | None = None, start_date: str | None = None, end_date: str | None = None, domain_id: str | builtins.list[str] | None = None, to: str | None = None) -> tuple[models.ReceivedEmailSummary | None, ErrorResponse | None]:
+        """Lists the emails received at the domains that receive, newest first."""
+        query = {
+            "page": page,
+            "limit": limit,
+            "startDate": start_date,
+            "endDate": end_date,
+            "domainId": domain_id,
+            "to": to,
+        }
+        data, error = self._client.request("GET", "/v1/emails/receiving", query=query)
+        return data, error
+
+    def get(self, email_id: str | int) -> tuple[models.ReceivedEmail | None, ErrorResponse | None]:
+        """Reads one received email with its text, HTML and headers."""
+        data, error = self._client.request("GET", f"/v1/emails/receiving/{segment(email_id)}")
+        return data, error
+
+
 class DomainsService:
     """The API's domains."""
 
@@ -242,5 +267,10 @@ class AnalyticsService:
             "domainId": domain_id,
         }
         data, error = self._client.request("GET", "/v1/analytics/reputation-metrics", query=query)
+        return data, error
+
+    def sending_health(self) -> tuple[models.SendingHealth | None, ErrorResponse | None]:
+        """Says whether the platform's sending addresses and domains are on a block list or refused for reputation."""
+        data, error = self._client.request("GET", "/v1/analytics/sending-health")
         return data, error
 

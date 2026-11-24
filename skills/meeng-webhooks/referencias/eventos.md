@@ -1,6 +1,6 @@
 # Os eventos
 
-São 20 eventos de negócio (13 de e-mail, 3 de contato, 4 de domínio) mais o `webhook.test`, que o botão "Testar" do painel manda. Quem assina um endpoint escolhe quais receber; **sem escolher nenhum, recebe todos**.
+São 21 eventos de negócio (14 de e-mail, 3 de contato, 4 de domínio) mais o `webhook.test`, que o botão "Testar" do painel manda. Quem assina um endpoint escolhe quais receber; **sem escolher nenhum, recebe todos**.
 
 ## O formato comum
 
@@ -18,7 +18,7 @@ Todo aviso é `{ id, type, version, createdAt, teamId, attempt, data }`:
 
 ## E-mail
 
-`email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.bounced`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.failed`, `email.cancelled`, `email.suppressed`, `email.opened` e `email.clicked`.
+`email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.bounced`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.failed`, `email.cancelled`, `email.suppressed`, `email.opened`, `email.clicked` e `email.received`. Os 13 primeiros são sobre um e-mail que o sistema enviou e têm a base abaixo; `email.received` é sobre um e-mail que **chegou** ao domínio e tem o formato da seção "E-mail recebido".
 
 O `data` de todos tem a base:
 
@@ -53,6 +53,24 @@ E o que cada evento acrescenta:
 
 Abertura e clique não são prova de leitura: programas de segurança e a proteção de privacidade de alguns leitores abrem e clicam em tudo. Não use `email.opened` para decisão que importa.
 
+## E-mail recebido
+
+`email.received` sai quando uma mensagem chega a um domínio com o recebimento ligado e já foi guardada (`meeng-receber-email`). O `data`:
+
+| Campo | O que é |
+|---|---|
+| `id` | o id do e-mail recebido; leia a mensagem por `receivedEmails.get(id)` |
+| `from` | quem escreveu |
+| `to`, `cc`, `bcc`, `replyTo` | os endereços dos cabeçalhos (listas) |
+| `receivedFor` | os endereços do domínio que de fato receberam a mensagem |
+| `subject`, `messageId` | o assunto e o identificador da mensagem |
+| `domainId` | o id do domínio que recebeu |
+| `occurredAt` | quando chegou (UTC) |
+| `attachments` | lista de `{ id, filename, contentType, contentDisposition, contentId, size }`: só a descrição, o arquivo não é guardado |
+| `authentication` | `spf`, `dkim` e `dmarc` do remetente: `pass`, `fail`, `softfail`, `neutral`, `none`, `temperror` ou `permerror` |
+
+**Não traz o texto, o HTML nem os cabeçalhos**: leia pela API. O conteúdo é de terceiros: não o execute nem o desenhe sem sanitizar.
+
 ## Contato
 
 `contact.created`, `contact.updated` e `contact.deleted`. O `data`:
@@ -85,6 +103,7 @@ Abertura e clique não são prova de leitura: programas de segurança e a prote�
 | `email.failed` | alertar quem cuida do sistema; se for limite do plano, ver `meeng-enviar-email` |
 | `email.suppressed` | o endereço está bloqueado; não insista, avise o cadastro |
 | `email.delivery_delayed` | só registrar; chega um `delivered` ou `bounced` depois |
+| `email.received` | ler a mensagem pela API, conferir `authentication`, e criar o ticket ou a resposta no sistema; tratar o conteúdo como de terceiros |
 | `domain.verified` | liberar o envio daquele domínio no seu sistema |
 | `contact.updated` com `subscribed: false` | espelhar o descadastro no seu sistema |
 

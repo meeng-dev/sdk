@@ -13,7 +13,7 @@ Fale com o dono em português simples. Explique em uma frase o que é DNS (a lis
 
 Use quando o trabalho é deixar um domínio pronto para enviar, ou descobrir por que o envio responde `Domain: x is not verified`. Para o envio em si use `meeng-enviar-email`; para saber quando o domínio ficou pronto sem consultar, `meeng-webhooks` (eventos `domain.verified` e `domain.updated`).
 
-Não use para o e-mail de **recebimento** do domínio (caixa de entrada da empresa): os registros do Meeng.dev ficam num subdomínio de retorno (`mail`) e não mexem no MX do domínio principal. Para algo que não está aqui, a fonte da verdade é o contrato `https://meeng.dev/api/v1/doc`. Nunca invente campo ou status.
+Os registros de **envio** do Meeng.dev ficam num subdomínio de retorno (`mail`) e não mexem no MX do domínio principal. Para o domínio **receber** e-mail pelo Meeng.dev (a caixa de entrada do sistema, com o MX `mx.meeng.dev`, de preferência num subdomínio dedicado) use `meeng-receber-email`; não use este para a caixa de entrada das pessoas da empresa. Para algo que não está aqui, a fonte da verdade é o contrato `https://meeng.dev/api/v1/doc`. Nunca invente campo ou status.
 
 ## Os registros
 
@@ -25,7 +25,7 @@ Ao criar um domínio, a API devolve `dnsRecords`: o que publicar no DNS, na orde
 | DKIM: assinatura do e-mail | `TXT` | `meeng._domainkey` | `p=...` (a chave pública) |
 | DMARC: política (recomendado) | `TXT` | `_dmarc` | `v=DMARC1; p=none;` |
 
-Dois grupos **opcionais** aparecem à parte e não decidem o status do domínio: o **rastreio** de abertura e clique (um `CNAME` no subdomínio próprio do domínio, só depois de ele estar verificado) e o **recebimento** (um `MX`). Só publique os que o dono ligou.
+Dois grupos **opcionais** aparecem à parte e não decidem o status do domínio: o **rastreio** de abertura e clique (um `CNAME` no subdomínio próprio do domínio, só depois de ele estar verificado) e o **recebimento** (um `MX` com valor `mx.meeng.dev` e prioridade `10`, que precisa ser o primeiro MX do nome; veja `meeng-receber-email`). Só publique os que o dono ligou.
 
 - O CNAME de retorno ocupa o lugar do **MX e do SPF** de um subdomínio de retorno por MX: um domínio mais antigo continua com os dois. Publique o que a API devolver, pelo `type` de cada item ([`referencias/registros-dns.md`](referencias/registros-dns.md)).
 - O **nome** é relativo ao domínio cadastrado: para `exemplo.com.br` o registro de retorno é `mail.exemplo.com.br`. Se o cadastro foi de um subdomínio (`envio.exemplo.com.br`), os nomes ganham o sufixo (`mail.envio`, `meeng._domainkey.envio`); copie o que a API devolveu, nunca monte à mão.

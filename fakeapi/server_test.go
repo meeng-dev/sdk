@@ -60,7 +60,7 @@ func errorCode(object map[string]any) string {
 
 func TestEveryOperationOfTheContractIsServed(t *testing.T) {
 	server, _ := fake(t)
-	if got := len(server.Operations()); got != 33 {
+	if got := len(server.Operations()); got != 36 {
 		t.Fatalf("%d operations", got)
 	}
 }
@@ -218,20 +218,20 @@ func TestListsArePagedLikeTheOperationsPageThem(t *testing.T) {
 
 func TestCoverageNamesTheOperationsNeverCalledAndResetForgetsThem(t *testing.T) {
 	server, srv := fake(t)
-	if len(server.Missing()) != 33 {
+	if len(server.Missing()) != 36 {
 		t.Fatalf("%d missing before any call", len(server.Missing()))
 	}
 	call(t, srv.URL, "GET", "/api/v1/domains", "")
 	call(t, srv.URL, "GET", "/api/v1/domains/fake-404", "")
 	missing := server.Missing()
-	if len(missing) != 32 || contains(missing, "GET /api/v1/domains") || !contains(missing, "GET /api/v1/domains/{id}") {
+	if len(missing) != 35 || contains(missing, "GET /api/v1/domains") || !contains(missing, "GET /api/v1/domains/{id}") {
 		t.Errorf("missing %v", missing)
 	}
 	if calls := server.Calls(); len(calls) != 2 || calls[1].Status != 404 || calls[0].Operation != "GET /api/v1/domains" {
 		t.Errorf("calls %+v", calls)
 	}
 	call(t, srv.URL, "DELETE", "/__requests", "")
-	if len(server.Calls()) != 0 || len(server.Missing()) != 33 {
+	if len(server.Calls()) != 0 || len(server.Missing()) != 36 {
 		t.Error("reset kept something")
 	}
 }

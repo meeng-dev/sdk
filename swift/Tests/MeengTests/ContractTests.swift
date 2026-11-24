@@ -22,6 +22,8 @@ final class ContractTests: XCTestCase {
         do { _ = try await meeng.emails.list(page: 2, limit: 10, startDate: "2026-11-01T00:00:00Z", endDate: "2026-11-30T00:00:00Z", domainID: ["1", "2"]) } catch { failures.append("emails.list: \(error)") }
         do { _ = try await meeng.emails.update("id_emailid", EmailsUpdateParams(scheduledAt: "2026-12-01T09:00:00Z")) } catch { failures.append("emails.update: \(error)") }
         do { _ = try await meeng.emails.cancel("id_emailid") } catch { failures.append("emails.cancel: \(error)") }
+        do { _ = try await meeng.receivedEmails.list(page: 2, limit: 10, startDate: "2026-11-01T00:00:00Z", endDate: "2026-11-30T00:00:00Z", domainID: ["1", "2"], to: "suporte@inbox.example.com") } catch { failures.append("receivedEmails.list: \(error)") }
+        do { _ = try await meeng.receivedEmails.get("id_emailid") } catch { failures.append("receivedEmails.get: \(error)") }
         do { _ = try await meeng.domains.list() } catch { failures.append("domains.list: \(error)") }
         do { _ = try await meeng.domains.create(DomainsCreateParams(name: "example.com", region: "us-east-1")) } catch { failures.append("domains.create: \(error)") }
         do { _ = try await meeng.domains.verify("id_id") } catch { failures.append("domains.verify: \(error)") }
@@ -49,6 +51,7 @@ final class ContractTests: XCTestCase {
         do { _ = try await meeng.campaigns.resume("id_campaignid") } catch { failures.append("campaigns.resume: \(error)") }
         do { _ = try await meeng.analytics.emailTimeSeries(days: "7", domainID: "1") } catch { failures.append("analytics.emailTimeSeries: \(error)") }
         do { _ = try await meeng.analytics.reputationMetrics(domainID: "1") } catch { failures.append("analytics.reputationMetrics: \(error)") }
+        do { _ = try await meeng.analytics.sendingHealth() } catch { failures.append("analytics.sendingHealth: \(error)") }
         XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
     }
 

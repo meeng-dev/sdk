@@ -57,6 +57,16 @@ class ContractTest {
             failures.add("emails.cancel: " + e.getMessage());
         }
         try {
+            meeng.receivedEmails().list(ReceivedEmailsService.ListParams.builder().page(2).limit(10).startDate("2026-11-01T00:00:00Z").endDate("2026-11-30T00:00:00Z").domainId(List.of("1", "2")).to("suporte@inbox.example.com").build());
+        } catch (RuntimeException e) {
+            failures.add("receivedEmails.list: " + e.getMessage());
+        }
+        try {
+            meeng.receivedEmails().get("id_emailid");
+        } catch (RuntimeException e) {
+            failures.add("receivedEmails.get: " + e.getMessage());
+        }
+        try {
             meeng.domains().list();
         } catch (RuntimeException e) {
             failures.add("domains.list: " + e.getMessage());
@@ -190,6 +200,11 @@ class ContractTest {
             meeng.analytics().reputationMetrics(AnalyticsService.ReputationMetricsParams.builder().domainId("1").build());
         } catch (RuntimeException e) {
             failures.add("analytics.reputationMetrics: " + e.getMessage());
+        }
+        try {
+            meeng.analytics().sendingHealth();
+        } catch (RuntimeException e) {
+            failures.add("analytics.sendingHealth: " + e.getMessage());
         }
         assertTrue(failures.isEmpty(), failures.toString());
     }

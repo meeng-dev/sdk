@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API do Meeng.dev",
-    "description": "API de e-mail do Meeng.dev: envie e-mails, gerencie domínios, listas de contatos, campanhas, modelos, supressões, webhooks e análises. Autentique cada chamada com `Authorization: Bearer mg_\u003cclientId\u003e_\u003ctoken\u003e`, usando uma chave criada no painel.",
+    "description": "API de e-mail do Meeng.dev: envie e-mails, gerencie domínios, listas de contatos, campanhas, modelos, supressões, webhooks e análises. Autentique cada chamada com `Authorization: Bearer mg_\u003cclientId\u003e_\u003ctoken\u003e`, usando uma chave criada no painel.\n\n**Compatível com o SDK que você já usa.** As bibliotecas de envio de e-mail de outros provedores que falam o mesmo formato funcionam trocando só o endereço base para `https://api.meeng.dev` e a chave pela sua chave `mg_...`, sem mudar o resto do código. A mesma chave serve nos dois endereços. O que o Meeng.dev não oferece, como anexos, responde com um erro claro que pede o link no corpo do e-mail.",
     "version": "1.0.0"
   },
   "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -191,6 +191,74 @@
           }
         ],
         "x-arandu-route-name": "api.analytics.reputation"
+      }
+    },
+    "/api/v1/analytics/sending-health": {
+      "get": {
+        "tags": [
+          "Análises"
+        ],
+        "summary": "Consultar a saúde do envio",
+        "description": "Diz se os endereços e os domínios de onde a plataforma envia estão em lista de bloqueio, ou se provedores estão recusando e-mails pela reputação de quem envia. É o mesmo aviso que o painel mostra. `status` é `ok` ou `attention`; em `attention`, `causes` diz o porquê, `listings` quais endereços ou domínios estão em lista e `whatWeAreDoing` e `whatItMeans` dizem o que a HYZIS faz e o que isso muda nos seus e-mails. O que um provedor recusa por essa causa chega como e-mail `FAILED` e como o webhook `email.failed`, com o motivo, e o destinatário não é suprimido. `known` é `false` enquanto nenhum nó respondeu: o `ok` então é falta de informação, não uma conferência.",
+        "operationId": "api.analytics.sendinghealth",
+        "responses": {
+          "200": {
+            "description": "Saúde do envio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingHealth"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cabeçalho Authorization ausente (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chave de API inválida (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições por segundo da equipe excedido (RATE_LIMITED); aguarde o tempo de Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Algo inesperado aconteceu (INTERNAL_SERVER_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-arandu-route-name": "api.analytics.sendinghealth"
       }
     },
     "/api/v1/campaigns": {
@@ -3495,6 +3563,249 @@
         "x-arandu-route-name": "api.emails.batch"
       }
     },
+    "/api/v1/emails/receiving": {
+      "get": {
+        "tags": [
+          "E-mails"
+        ],
+        "summary": "Listar e-mails recebidos",
+        "description": "Os e-mails que chegaram aos domínios da equipe com recebimento ligado, do mais novo ao mais antigo, em páginas de até 50, com o total do mesmo filtro. Uma chave restrita a um domínio lista os e-mails desse domínio e ignora domainId. A lista traz os endereços, o assunto, os anexos descritos e o resultado de SPF, DKIM e DMARC do remetente; o texto, o HTML e os cabeçalhos vêm na consulta de um e-mail. O Meeng.dev não guarda arquivos: cada anexo vem descrito (nome, tipo e tamanho) e não há como baixá-lo. Quem precisa do arquivo o recebe por outro caminho, como um link no corpo do e-mail. Quando um e-mail chega, o webhook `email.received` avisa, sem o corpo.",
+        "operationId": "api.emails.receiving.index",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "1"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "50"
+            },
+            "example": "50"
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2024-01-01T00:00:00Z"
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2024-01-31T23:59:59Z"
+          },
+          {
+            "name": "domainId",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "example": "123"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Endereços de destino, separados por vírgula.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "suporte@inbox.exemplo.com.br"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de e-mails recebidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedEmailList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Uma data não está no formato ISO 8601 em UTC, ou limit não é válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cabeçalho Authorization ausente (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chave de API inválida (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições por segundo da equipe excedido (RATE_LIMITED); aguarde o tempo de Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Algo inesperado aconteceu (INTERNAL_SERVER_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-arandu-route-name": "api.emails.receiving.index"
+      }
+    },
+    "/api/v1/emails/receiving/{emailId}": {
+      "get": {
+        "tags": [
+          "E-mails"
+        ],
+        "summary": "Consultar um e-mail recebido",
+        "description": "Um e-mail recebido da equipe, com o texto, o HTML e os cabeçalhos que o remetente escreveu. `html` e `text` ficam nulos depois que o corpo é apagado, 30 dias depois da chegada, como o dos e-mails enviados; o resto do registro continua. O HTML é o do remetente, sem alteração: as imagens embutidas continuam citadas por `cid:`, e nenhuma é servida. O Meeng.dev não guarda arquivos: cada anexo vem descrito (nome, tipo e tamanho) e não há como baixá-lo. Quem precisa do arquivo o recebe por outro caminho, como um link no corpo do e-mail.",
+        "operationId": "api.emails.receiving.show",
+        "parameters": [
+          {
+            "name": "emailId",
+            "in": "path",
+            "description": "O ID do e-mail recebido.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cuiwqdj74rygf74"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "O e-mail recebido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedEmail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "O id tem menos de três caracteres.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cabeçalho Authorization ausente (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chave de API inválida (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "O e-mail não é da equipe, ou não é do domínio da chave (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições por segundo da equipe excedido (RATE_LIMITED); aguarde o tempo de Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Algo inesperado aconteceu (INTERNAL_SERVER_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-arandu-route-name": "api.emails.receiving.show"
+      }
+    },
     "/api/v1/emails/{emailId}": {
       "get": {
         "tags": [
@@ -4922,6 +5233,276 @@
           }
         }
       },
+      "ReceivedAttachment": {
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "contentType",
+          "contentDisposition",
+          "contentId",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "contentDisposition": {
+            "type": "string"
+          },
+          "contentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
+      },
+      "ReceivedAuthentication": {
+        "type": "object",
+        "required": [
+          "spf",
+          "dkim",
+          "dmarc"
+        ],
+        "properties": {
+          "spf": {
+            "type": "string"
+          },
+          "dkim": {
+            "type": "string"
+          },
+          "dmarc": {
+            "type": "string"
+          }
+        }
+      },
+      "ReceivedEmail": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "cc",
+          "bcc",
+          "replyTo",
+          "receivedFor",
+          "subject",
+          "messageId",
+          "inReplyTo",
+          "domainId",
+          "size",
+          "truncated",
+          "attachments",
+          "authentication",
+          "createdAt",
+          "html",
+          "text",
+          "headers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "replyTo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "receivedFor": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "messageId": {
+            "type": "string"
+          },
+          "inReplyTo": {
+            "type": "string"
+          },
+          "domainId": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedAttachment"
+            }
+          },
+          "authentication": {
+            "$ref": "#/components/schemas/ReceivedAuthentication"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "html": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ReceivedEmailList": {
+        "type": "object",
+        "required": [
+          "data",
+          "count"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedEmailListItem"
+            }
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "ReceivedEmailListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "cc",
+          "bcc",
+          "replyTo",
+          "receivedFor",
+          "subject",
+          "messageId",
+          "inReplyTo",
+          "domainId",
+          "size",
+          "truncated",
+          "attachments",
+          "authentication",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "replyTo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "receivedFor": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "messageId": {
+            "type": "string"
+          },
+          "inReplyTo": {
+            "type": "string"
+          },
+          "domainId": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedAttachment"
+            }
+          },
+          "authentication": {
+            "$ref": "#/components/schemas/ReceivedAuthentication"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
       "ReputationMetrics": {
         "type": "object",
         "required": [
@@ -4946,6 +5527,93 @@
           },
           "complaintRate": {
             "type": "number"
+          }
+        }
+      },
+      "SendingHealth": {
+        "type": "object",
+        "required": [
+          "status",
+          "known",
+          "checkedAt",
+          "summary",
+          "causes",
+          "listings",
+          "refusalsLast24Hours",
+          "refusalsLimit",
+          "whatWeAreDoing",
+          "whatItMeans"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "known": {
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "causes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "target",
+                "lists"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "lists": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "refusalsLast24Hours": {
+            "type": "integer"
+          },
+          "refusalsLimit": {
+            "type": "integer"
+          },
+          "whatWeAreDoing": {
+            "type": "string"
+          },
+          "whatItMeans": {
+            "type": "string"
           }
         }
       },
@@ -5022,7 +5690,7 @@
     },
     {
       "name": "E-mails",
-      "description": "Enviar, agendar, listar, atualizar e cancelar e-mails."
+      "description": "Enviar, agendar, listar, atualizar e cancelar e-mails, e ler os e-mails recebidos nos domínios com recebimento ligado."
     },
     {
       "name": "Contatos",

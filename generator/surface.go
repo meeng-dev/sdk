@@ -44,6 +44,9 @@ var operations = []operationDef{
 	{Key: "PATCH /v1/emails/{emailId}", Service: "emails", Name: "update", Summary: "Reschedules an email that has not been sent", Readme: "reagenda um e-mail que ainda não saiu"},
 	{Key: "POST /v1/emails/{emailId}/cancel", Service: "emails", Name: "cancel", Summary: "Cancels a scheduled email", Readme: "cancela um e-mail agendado"},
 
+	{Key: "GET /v1/emails/receiving", Service: "receivedEmails", Name: "list", Summary: "Lists the emails received at the domains that receive, newest first", Readme: "lista os e-mails recebidos nos domínios que recebem, do mais novo ao mais velho", Response: "ReceivedEmailSummary"},
+	{Key: "GET /v1/emails/receiving/{emailId}", Service: "receivedEmails", Name: "get", Summary: "Reads one received email with its text, HTML and headers", Readme: "lê um e-mail recebido com o texto, o HTML e os cabeçalhos", Response: "ReceivedEmail"},
+
 	{Key: "GET /v1/domains", Service: "domains", Name: "list", Summary: "Lists the sending domains of the team", Readme: "lista os domínios de envio do time", Response: "Domain"},
 	{Key: "POST /v1/domains", Service: "domains", Name: "create", Summary: "Adds a sending domain and returns the DNS records to publish", Readme: "adiciona um domínio de envio e devolve os registros DNS a publicar", Response: "Domain"},
 	{Key: "PUT /v1/domains/{id}/verify", Service: "domains", Name: "verify", Summary: "Asks for the domain's DNS records to be checked again", Readme: "pede para conferir de novo os registros DNS do domínio"},
@@ -75,6 +78,7 @@ var operations = []operationDef{
 
 	{Key: "GET /v1/analytics/email-time-series", Service: "analytics", Name: "emailTimeSeries", Summary: "Counts emails by day over the last 7 or 30 days", Readme: "conta e-mails por dia nos últimos 7 ou 30 dias"},
 	{Key: "GET /v1/analytics/reputation-metrics", Service: "analytics", Name: "reputationMetrics", Summary: "Reads the bounce and complaint rates of the sending reputation", Readme: "lê as taxas de rejeição e de reclamação da reputação de envio"},
+	{Key: "GET /v1/analytics/sending-health", Service: "analytics", Name: "sendingHealth", Summary: "Says whether the platform's sending addresses and domains are on a block list or refused for reputation", Readme: "diz se os endereços e os domínios de envio da plataforma estão em lista de bloqueio ou recusados pela reputação", Response: "SendingHealth"},
 }
 
 // surface is operations by key.
@@ -111,6 +115,7 @@ var queryDocs = map[string]string{
 	"startDate": "Only emails created at or after this time (RFC 3339).",
 	"endDate":   "Only emails created at or before this time (RFC 3339).",
 	"domainId":  "Only emails of these domains; a list sends one domainId for each value.",
+	"to":        "Only emails received at these addresses, separated by commas.",
 	"emails":    "Only the contacts with these emails, separated by commas.",
 	"ids":       "Only the contacts with these ids, separated by commas.",
 	"status":    "Only campaigns in this status: DRAFT, SCHEDULED, RUNNING, PAUSED or SENT.",

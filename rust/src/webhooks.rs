@@ -7,7 +7,7 @@ use hmac::{Hmac, KeyInit, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 
-use crate::models::{ContactPayload, DomainPayload, EmailBasePayload, EmailBouncedPayload, EmailClickedPayload, EmailFailedPayload, EmailOpenedPayload, EmailSuppressedPayload, WebhookTestPayload};
+use crate::models::{ContactPayload, DomainPayload, EmailBasePayload, EmailBouncedPayload, EmailClickedPayload, EmailFailedPayload, EmailOpenedPayload, EmailReceivedPayload, EmailSuppressedPayload, WebhookTestPayload};
 
 /// The header that carries the signature: `v1=` and the HMAC-SHA256 of
 /// `{timestamp}.{body}`, in hex.
@@ -74,6 +74,9 @@ pub type EmailFailedWebhookEvent = WebhookMessage<EmailFailedPayload>;
 /// The events that carry an EmailOpenedPayload: `email.opened`.
 pub type EmailOpenedWebhookEvent = WebhookMessage<EmailOpenedPayload>;
 
+/// The events that carry an EmailReceivedPayload: `email.received`.
+pub type EmailReceivedWebhookEvent = WebhookMessage<EmailReceivedPayload>;
+
 /// The events that carry an EmailSuppressedPayload: `email.suppressed`.
 pub type EmailSuppressedWebhookEvent = WebhookMessage<EmailSuppressedPayload>;
 
@@ -103,6 +106,8 @@ pub enum WebhookEvent {
     EmailFailed(EmailFailedWebhookEvent),
     /// `email.opened`.
     EmailOpened(EmailOpenedWebhookEvent),
+    /// `email.received`.
+    EmailReceived(EmailReceivedWebhookEvent),
     /// `email.suppressed`.
     EmailSuppressed(EmailSuppressedWebhookEvent),
     /// `webhook.test`.
@@ -122,6 +127,7 @@ impl WebhookEvent {
             WebhookEvent::EmailClicked(event) => &event.id,
             WebhookEvent::EmailFailed(event) => &event.id,
             WebhookEvent::EmailOpened(event) => &event.id,
+            WebhookEvent::EmailReceived(event) => &event.id,
             WebhookEvent::EmailSuppressed(event) => &event.id,
             WebhookEvent::Test(event) => &event.id,
             WebhookEvent::Unknown(event) => &event.id,
@@ -138,6 +144,7 @@ impl WebhookEvent {
             WebhookEvent::EmailClicked(event) => &event.type_,
             WebhookEvent::EmailFailed(event) => &event.type_,
             WebhookEvent::EmailOpened(event) => &event.type_,
+            WebhookEvent::EmailReceived(event) => &event.type_,
             WebhookEvent::EmailSuppressed(event) => &event.type_,
             WebhookEvent::Test(event) => &event.type_,
             WebhookEvent::Unknown(event) => &event.type_,
@@ -154,6 +161,7 @@ impl WebhookEvent {
             WebhookEvent::EmailClicked(event) => &event.created_at,
             WebhookEvent::EmailFailed(event) => &event.created_at,
             WebhookEvent::EmailOpened(event) => &event.created_at,
+            WebhookEvent::EmailReceived(event) => &event.created_at,
             WebhookEvent::EmailSuppressed(event) => &event.created_at,
             WebhookEvent::Test(event) => &event.created_at,
             WebhookEvent::Unknown(event) => &event.created_at,
@@ -184,6 +192,9 @@ impl WebhookEvent {
             }
             "email.opened" => {
                 serde_json::from_slice(body).map(WebhookEvent::EmailOpened)
+            }
+            "email.received" => {
+                serde_json::from_slice(body).map(WebhookEvent::EmailReceived)
             }
             "email.suppressed" => {
                 serde_json::from_slice(body).map(WebhookEvent::EmailSuppressed)

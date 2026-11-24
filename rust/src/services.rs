@@ -10,6 +10,11 @@ impl Client {
         EmailsService::new(self)
     }
 
+    /// The API's receivedEmails.
+    pub fn received_emails(&self) -> ReceivedEmailsService<'_> {
+        ReceivedEmailsService::new(self)
+    }
+
     /// The API's domains.
     pub fn domains(&self) -> DomainsService<'_> {
         DomainsService::new(self)
@@ -167,6 +172,125 @@ impl<'a> EmailsService<'a> {
     /// Cancels a scheduled email.
     pub fn cancel(&self, email_id: &str) -> Result<EmailsCancelResponse, Error> {
         self.client.request("POST", &format!("/v1/emails/{}/cancel", crate::client::escape(email_id)), &[], Some(&serde_json::json!({})), &self.options)
+    }
+}
+
+/// The filters of receivedEmails.list.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct ReceivedEmailsListQuery {
+    /// The page, from 1.
+    pub page: Option<u32>,
+    /// The items a page: 1 to 100, 50 by default.
+    pub limit: Option<u32>,
+    /// Only emails created at or after this time (RFC 3339).
+    pub start_date: Option<String>,
+    /// Only emails created at or before this time (RFC 3339).
+    pub end_date: Option<String>,
+    /// Only emails of these domains; a list sends one domainId for each value.
+    pub domain_id: Vec<String>,
+    /// Endereços de destino, separados por vírgula.
+    pub to: Option<String>,
+}
+
+impl ReceivedEmailsListQuery {
+    /// No filter.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The page, from 1.
+    pub fn page(mut self, page: u32) -> Self {
+        self.page = Some(page);
+        self
+    }
+
+    /// The items a page: 1 to 100, 50 by default.
+    pub fn limit(mut self, limit: u32) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    /// Only emails created at or after this time (RFC 3339).
+    pub fn start_date(mut self, start_date: impl Into<String>) -> Self {
+        self.start_date = Some(start_date.into());
+        self
+    }
+
+    /// Only emails created at or before this time (RFC 3339).
+    pub fn end_date(mut self, end_date: impl Into<String>) -> Self {
+        self.end_date = Some(end_date.into());
+        self
+    }
+
+    /// Only emails of these domains; a list sends one domainId for each value.
+    pub fn domain_id<S: Into<String>>(mut self, domain_id: impl IntoIterator<Item = S>) -> Self {
+        self.domain_id = domain_id.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// Endereços de destino, separados por vírgula.
+    pub fn to(mut self, to: impl Into<String>) -> Self {
+        self.to = Some(to.into());
+        self
+    }
+
+    fn pairs(&self) -> Vec<(String, String)> {
+        let mut query = Vec::new();
+        if let Some(value) = self.page {
+            query.push(("page".to_owned(), value.to_string()));
+        }
+        if let Some(value) = self.limit {
+            query.push(("limit".to_owned(), value.to_string()));
+        }
+        if let Some(value) = &self.start_date {
+            query.push(("startDate".to_owned(), value.clone()));
+        }
+        if let Some(value) = &self.end_date {
+            query.push(("endDate".to_owned(), value.clone()));
+        }
+        // A list is sent once for each value: domainId=a&domainId=b.
+        for value in &self.domain_id {
+            query.push(("domainId".to_owned(), value.clone()));
+        }
+        if let Some(value) = &self.to {
+            query.push(("to".to_owned(), value.clone()));
+        }
+        query
+    }
+}
+
+/// The API's receivedEmails: `client.received_emails()`.
+///
+/// [`idempotency_key`](Self::idempotency_key) sets the key of the send made
+/// through it.
+#[derive(Debug, Clone)]
+pub struct ReceivedEmailsService<'a> {
+    client: &'a Client,
+    options: RequestOptions,
+}
+
+impl<'a> ReceivedEmailsService<'a> {
+    pub(crate) fn new(client: &'a Client) -> Self {
+        Self { client, options: RequestOptions::default() }
+    }
+
+    /// Makes the send safe to retry: the same key with the same body answers
+    /// the first result again; with another body, a 409 `NOT_UNIQUE`. The key is
+    /// up to 256 characters and expires after 24 hours.
+    pub fn idempotency_key(mut self, key: impl Into<String>) -> Self {
+        self.options.idempotency_key = Some(key.into());
+        self
+    }
+
+    /// Lists the emails received at the domains that receive, newest first.
+    pub fn list(&self, query: &ReceivedEmailsListQuery) -> Result<ReceivedEmailSummary, Error> {
+        self.client.request("GET", "/v1/emails/receiving", &query.pairs(), None::<&()>, &self.options)
+    }
+
+    /// Reads one received email with its text, HTML and headers.
+    pub fn get(&self, email_id: &str) -> Result<ReceivedEmail, Error> {
+        self.client.request("GET", &format!("/v1/emails/receiving/{}", crate::client::escape(email_id)), &[], None::<&()>, &self.options)
     }
 }
 
@@ -604,6 +728,11 @@ impl<'a> AnalyticsService<'a> {
     /// Reads the bounce and complaint rates of the sending reputation.
     pub fn reputation_metrics(&self, query: &AnalyticsReputationMetricsQuery) -> Result<AnalyticsReputationMetricsResponse, Error> {
         self.client.request("GET", "/v1/analytics/reputation-metrics", &query.pairs(), None::<&()>, &self.options)
+    }
+
+    /// Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+    pub fn sending_health(&self) -> Result<SendingHealth, Error> {
+        self.client.request("GET", "/v1/analytics/sending-health", &[], None::<&()>, &self.options)
     }
 }
 

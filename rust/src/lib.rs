@@ -60,6 +60,7 @@ pub use webhooks::EmailBouncedWebhookEvent;
 pub use webhooks::EmailClickedWebhookEvent;
 pub use webhooks::EmailFailedWebhookEvent;
 pub use webhooks::EmailOpenedWebhookEvent;
+pub use webhooks::EmailReceivedWebhookEvent;
 pub use webhooks::EmailSuppressedWebhookEvent;
 pub use webhooks::EmailWebhookEvent;
 pub use webhooks::TestWebhookEvent;

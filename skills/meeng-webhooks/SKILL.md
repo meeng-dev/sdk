@@ -1,6 +1,6 @@
 ---
 name: meeng-webhooks
-description: Ensina a receber os avisos do Meeng.dev (webhooks), a plataforma brasileira de e-mail para desenvolvedores, com os SDKs oficiais (TypeScript, Go, Python, PHP e as demais linguagens) ou a API REST. Use quando o pedido for saber que um e-mail foi entregue, devolvido (bounce), aberto, clicado ou marcado como spam, receber o aviso de domínio verificado ou de contato criado, criar um endpoint de webhook no painel, conferir a assinatura X-Meeng-Signature, tratar o segredo whsec_, lidar com tentativas repetidas e duplicadas, ou depurar um aviso que não chega. Cobre criação, assinatura, eventos, idempotência, tentativas e testes.
+description: Ensina a receber os avisos do Meeng.dev (webhooks), a plataforma brasileira de e-mail para desenvolvedores, com os SDKs oficiais (TypeScript, Go, Python, PHP e as demais linguagens) ou a API REST. Use quando o pedido for saber que um e-mail foi entregue, devolvido (bounce), aberto, clicado ou marcado como spam, receber o aviso de e-mail recebido no domínio (email.received), receber o aviso de domínio verificado ou de contato criado, criar um endpoint de webhook no painel, conferir a assinatura X-Meeng-Signature, tratar o segredo whsec_, lidar com tentativas repetidas e duplicadas, ou depurar um aviso que não chega. Cobre criação, assinatura, eventos, idempotência, tentativas e testes.
 ---
 
 # Webhooks do Meeng.dev
@@ -13,7 +13,7 @@ Fale com o dono em português simples. Explique em uma frase o que é webhook (o
 
 Use quando o trabalho é receber e tratar avisos do Meeng.dev. Para mandar e-mail use `meeng-enviar-email`; para o domínio, `meeng-dominios`.
 
-Não use para receber e-mail (caixa de entrada). Para algo que não está aqui, a fonte da verdade é o contrato `https://meeng.dev/api/v1/doc`. Nunca invente evento ou campo.
+Para receber e-mail no domínio do dono (a caixa de entrada) e ler as mensagens recebidas use `meeng-receber-email`; o aviso `email.received` está aqui. Para algo que não está aqui, a fonte da verdade é o contrato `https://meeng.dev/api/v1/doc`. Nunca invente evento ou campo.
 
 ## Como criar o endpoint
 
@@ -36,8 +36,9 @@ O segredo aparece na criação; quem gerencia o webhook pode revelá-lo de novo 
 4. **Cada aviso pode chegar mais de uma vez.** O campo `id` do aviso é o da entrega e é o **mesmo em todas as tentativas**: grave os `id` já processados e ignore os repetidos.
 5. **Não conte com a ordem.** Um `email.delivered` pode chegar antes de um `email.sent`, e um aviso atrasado depois de um mais novo. Use `data.occurredAt` e o status para decidir, e nunca "volte" um status mais avançado para um anterior.
 6. O segredo `whsec_...` fica só no servidor, em variável de ambiente. Nunca em repositório, log ou chat. Vazou: gere um novo no painel.
-7. Entregue só o que o dono precisa: assine os eventos que o sistema usa, não todos.
-8. Não registre o corpo inteiro do aviso em log aberto: ele traz endereços de e-mail de clientes (dado pessoal pela LGPD).
+7. O aviso `email.received` não traz o corpo nem os cabeçalhos do e-mail recebido, e o conteúdo dele é de terceiros: leia pela API (`meeng-receber-email`) e nunca execute nem desenhe o HTML sem sanitizar.
+8. Entregue só o que o dono precisa: assine os eventos que o sistema usa, não todos.
+9. Não registre o corpo inteiro do aviso em log aberto: ele traz endereços de e-mail de clientes (dado pessoal pela LGPD).
 
 ## Roteiro essencial
 
@@ -171,7 +172,7 @@ func main() {
 
 | Quando você precisa de | Abra |
 |---|---|
-| Os 20 eventos e o de teste, os campos de cada um, o que fazer com cada evento | [`referencias/eventos.md`](referencias/eventos.md) |
+| Os 21 eventos e o de teste, os campos de cada um, o que fazer com cada evento | [`referencias/eventos.md`](referencias/eventos.md) |
 | Receptor em Python, PHP e como ligar ao Flask, FastAPI, Express e Laravel; conferir a assinatura à mão | [`referencias/receber-por-linguagem.md`](referencias/receber-por-linguagem.md) |
 | Tentativas, intervalos, endpoint desligado, aviso que não chega, erros de assinatura | [`referencias/tentativas-e-problemas.md`](referencias/tentativas-e-problemas.md) |
 

@@ -2247,6 +2247,169 @@ final class EmailOpenedPayload {
   };
 }
 
+/// One file of a received email, described: its content is not kept.
+final class EmailReceivedAttachment {
+  const EmailReceivedAttachment({
+    required this.id,
+    required this.filename,
+    required this.contentType,
+    required this.contentDisposition,
+    this.contentId,
+    required this.size,
+  });
+
+  /// A EmailReceivedAttachment out of the API's JSON.
+  factory EmailReceivedAttachment.fromJson(Map<String, Object?> json) {
+    return EmailReceivedAttachment(
+      id: json['id'] as String,
+      filename: json['filename'] as String,
+      contentType: json['contentType'] as String,
+      contentDisposition: json['contentDisposition'] as String,
+      contentId: json['contentId'] as String?,
+      size: json['size'] as int,
+    );
+  }
+
+  final String id;
+
+  final String filename;
+
+  final String contentType;
+
+  final String contentDisposition;
+
+  final String? contentId;
+
+  final int size;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'filename': filename,
+    'contentType': contentType,
+    'contentDisposition': contentDisposition,
+    'contentId': ?contentId,
+    'size': size,
+  };
+}
+
+/// What the receiving node found about the sender: pass, fail, softfail,
+/// neutral, none, temperror or permerror.
+final class EmailReceivedAuthentication {
+  const EmailReceivedAuthentication({
+    required this.spf,
+    required this.dkim,
+    required this.dmarc,
+  });
+
+  /// A EmailReceivedAuthentication out of the API's JSON.
+  factory EmailReceivedAuthentication.fromJson(Map<String, Object?> json) {
+    return EmailReceivedAuthentication(
+      spf: json['spf'] as String,
+      dkim: json['dkim'] as String,
+      dmarc: json['dmarc'] as String,
+    );
+  }
+
+  final String spf;
+
+  final String dkim;
+
+  final String dmarc;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {'spf': spf, 'dkim': dkim, 'dmarc': dmarc};
+}
+
+/// The data of email.received: who wrote to whom, about what and what arrived
+/// with it. The text, the HTML and the headers are not in it (read them with
+/// receivedEmails.get), and neither is any file: an attachment is described,
+/// never carried.
+final class EmailReceivedPayload {
+  const EmailReceivedPayload({
+    required this.id,
+    required this.from,
+    required this.to,
+    required this.cc,
+    required this.bcc,
+    required this.replyTo,
+    required this.receivedFor,
+    required this.subject,
+    required this.messageId,
+    required this.domainId,
+    required this.occurredAt,
+    required this.attachments,
+    required this.authentication,
+  });
+
+  /// A EmailReceivedPayload out of the API's JSON.
+  factory EmailReceivedPayload.fromJson(Map<String, Object?> json) {
+    return EmailReceivedPayload(
+      id: json['id'] as String,
+      from: json['from'] as String,
+      to: readList(json['to'], readString),
+      cc: readList(json['cc'], readString),
+      bcc: readList(json['bcc'], readString),
+      replyTo: readList(json['replyTo'], readString),
+      receivedFor: readList(json['receivedFor'], readString),
+      subject: json['subject'] as String,
+      messageId: json['messageId'] as String,
+      domainId: json['domainId'] as int,
+      occurredAt: json['occurredAt'] as String,
+      attachments: readList(
+        json['attachments'],
+        (value) => EmailReceivedAttachment.fromJson(readObject(value)),
+      ),
+      authentication: EmailReceivedAuthentication.fromJson(
+        readObject(json['authentication']),
+      ),
+    );
+  }
+
+  final String id;
+
+  final String from;
+
+  final List<String> to;
+
+  final List<String> cc;
+
+  final List<String> bcc;
+
+  final List<String> replyTo;
+
+  final List<String> receivedFor;
+
+  final String subject;
+
+  final String messageId;
+
+  final int domainId;
+
+  final String occurredAt;
+
+  final List<EmailReceivedAttachment> attachments;
+
+  final EmailReceivedAuthentication authentication;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'from': from,
+    'to': to,
+    'cc': cc,
+    'bcc': bcc,
+    'replyTo': replyTo,
+    'receivedFor': receivedFor,
+    'subject': subject,
+    'messageId': messageId,
+    'domainId': domainId,
+    'occurredAt': occurredAt,
+    'attachments': attachments.map((item) => item.toJson()).toList(),
+    'authentication': authentication.toJson(),
+  };
+}
+
 /// The data of email.suppressed: the email and why it was not sent.
 final class EmailSuppressedPayload {
   const EmailSuppressedPayload({
@@ -2697,6 +2860,523 @@ final class EmailsUpdateResponse {
 
   /// The JSON the API answers.
   Map<String, Object?> toJson() => {'emailId': emailId};
+}
+
+/// ReceivedEmail is a resource of meeng's API.
+final class ReceivedEmail {
+  const ReceivedEmail({
+    required this.id,
+    required this.from,
+    required this.to,
+    required this.cc,
+    required this.bcc,
+    required this.replyTo,
+    required this.receivedFor,
+    required this.subject,
+    required this.messageId,
+    required this.inReplyTo,
+    required this.domainId,
+    required this.size,
+    required this.truncated,
+    required this.attachments,
+    required this.authentication,
+    required this.createdAt,
+    this.html,
+    this.text,
+    required this.headers,
+  });
+
+  /// A ReceivedEmail out of the API's JSON.
+  factory ReceivedEmail.fromJson(Map<String, Object?> json) {
+    return ReceivedEmail(
+      id: json['id'] as String,
+      from: json['from'] as String,
+      to: readList(json['to'], readString),
+      cc: readList(json['cc'], readString),
+      bcc: readList(json['bcc'], readString),
+      replyTo: readList(json['replyTo'], readString),
+      receivedFor: readList(json['receivedFor'], readString),
+      subject: json['subject'] as String,
+      messageId: json['messageId'] as String,
+      inReplyTo: json['inReplyTo'] as String,
+      domainId: json['domainId'] as int,
+      size: json['size'] as int,
+      truncated: json['truncated'] as bool,
+      attachments: readList(
+        json['attachments'],
+        (value) => ReceivedEmailAttachment.fromJson(readObject(value)),
+      ),
+      authentication: ReceivedEmailAuthentication.fromJson(
+        readObject(json['authentication']),
+      ),
+      createdAt: json['createdAt'] as String,
+      html: json['html'] as String?,
+      text: json['text'] as String?,
+      headers: readMap(json['headers'], readString),
+    );
+  }
+
+  final String id;
+
+  final String from;
+
+  final List<String> to;
+
+  final List<String> cc;
+
+  final List<String> bcc;
+
+  final List<String> replyTo;
+
+  final List<String> receivedFor;
+
+  final String subject;
+
+  final String messageId;
+
+  final String inReplyTo;
+
+  final int domainId;
+
+  final int size;
+
+  final bool truncated;
+
+  final List<ReceivedEmailAttachment> attachments;
+
+  final ReceivedEmailAuthentication authentication;
+
+  final String createdAt;
+
+  final String? html;
+
+  final String? text;
+
+  final Map<String, String> headers;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'from': from,
+    'to': to,
+    'cc': cc,
+    'bcc': bcc,
+    'replyTo': replyTo,
+    'receivedFor': receivedFor,
+    'subject': subject,
+    'messageId': messageId,
+    'inReplyTo': inReplyTo,
+    'domainId': domainId,
+    'size': size,
+    'truncated': truncated,
+    'attachments': attachments.map((item) => item.toJson()).toList(),
+    'authentication': authentication.toJson(),
+    'createdAt': createdAt,
+    'html': html,
+    'text': text,
+    'headers': headers,
+  };
+}
+
+/// One item of attachments in ReceivedEmail.
+final class ReceivedEmailAttachment {
+  const ReceivedEmailAttachment({
+    required this.id,
+    required this.filename,
+    required this.contentType,
+    required this.contentDisposition,
+    this.contentId,
+    required this.size,
+  });
+
+  /// A ReceivedEmailAttachment out of the API's JSON.
+  factory ReceivedEmailAttachment.fromJson(Map<String, Object?> json) {
+    return ReceivedEmailAttachment(
+      id: json['id'] as String,
+      filename: json['filename'] as String,
+      contentType: json['contentType'] as String,
+      contentDisposition: json['contentDisposition'] as String,
+      contentId: json['contentId'] as String?,
+      size: json['size'] as int,
+    );
+  }
+
+  final String id;
+
+  final String filename;
+
+  final String contentType;
+
+  final String contentDisposition;
+
+  final String? contentId;
+
+  final int size;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'filename': filename,
+    'contentType': contentType,
+    'contentDisposition': contentDisposition,
+    'contentId': contentId,
+    'size': size,
+  };
+}
+
+/// The authentication of ReceivedEmail.
+final class ReceivedEmailAuthentication {
+  const ReceivedEmailAuthentication({
+    required this.spf,
+    required this.dkim,
+    required this.dmarc,
+  });
+
+  /// A ReceivedEmailAuthentication out of the API's JSON.
+  factory ReceivedEmailAuthentication.fromJson(Map<String, Object?> json) {
+    return ReceivedEmailAuthentication(
+      spf: json['spf'] as String,
+      dkim: json['dkim'] as String,
+      dmarc: json['dmarc'] as String,
+    );
+  }
+
+  final String spf;
+
+  final String dkim;
+
+  final String dmarc;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {'spf': spf, 'dkim': dkim, 'dmarc': dmarc};
+}
+
+/// ReceivedEmailSummary is a resource of meeng's API.
+final class ReceivedEmailSummary {
+  const ReceivedEmailSummary({required this.data, required this.count});
+
+  /// A ReceivedEmailSummary out of the API's JSON.
+  factory ReceivedEmailSummary.fromJson(Map<String, Object?> json) {
+    return ReceivedEmailSummary(
+      data: readList(
+        json['data'],
+        (value) => ReceivedEmailSummaryItem.fromJson(readObject(value)),
+      ),
+      count: json['count'] as int,
+    );
+  }
+
+  final List<ReceivedEmailSummaryItem> data;
+
+  final int count;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'data': data.map((item) => item.toJson()).toList(),
+    'count': count,
+  };
+}
+
+/// One item of data in ReceivedEmailSummary.
+final class ReceivedEmailSummaryItem {
+  const ReceivedEmailSummaryItem({
+    required this.id,
+    required this.from,
+    required this.to,
+    required this.cc,
+    required this.bcc,
+    required this.replyTo,
+    required this.receivedFor,
+    required this.subject,
+    required this.messageId,
+    required this.inReplyTo,
+    required this.domainId,
+    required this.size,
+    required this.truncated,
+    required this.attachments,
+    required this.authentication,
+    required this.createdAt,
+  });
+
+  /// A ReceivedEmailSummaryItem out of the API's JSON.
+  factory ReceivedEmailSummaryItem.fromJson(Map<String, Object?> json) {
+    return ReceivedEmailSummaryItem(
+      id: json['id'] as String,
+      from: json['from'] as String,
+      to: readList(json['to'], readString),
+      cc: readList(json['cc'], readString),
+      bcc: readList(json['bcc'], readString),
+      replyTo: readList(json['replyTo'], readString),
+      receivedFor: readList(json['receivedFor'], readString),
+      subject: json['subject'] as String,
+      messageId: json['messageId'] as String,
+      inReplyTo: json['inReplyTo'] as String,
+      domainId: json['domainId'] as int,
+      size: json['size'] as int,
+      truncated: json['truncated'] as bool,
+      attachments: readList(
+        json['attachments'],
+        (value) =>
+            ReceivedEmailSummaryItemAttachment.fromJson(readObject(value)),
+      ),
+      authentication: ReceivedEmailSummaryItemAuthentication.fromJson(
+        readObject(json['authentication']),
+      ),
+      createdAt: json['createdAt'] as String,
+    );
+  }
+
+  final String id;
+
+  final String from;
+
+  final List<String> to;
+
+  final List<String> cc;
+
+  final List<String> bcc;
+
+  final List<String> replyTo;
+
+  final List<String> receivedFor;
+
+  final String subject;
+
+  final String messageId;
+
+  final String inReplyTo;
+
+  final int domainId;
+
+  final int size;
+
+  final bool truncated;
+
+  final List<ReceivedEmailSummaryItemAttachment> attachments;
+
+  final ReceivedEmailSummaryItemAuthentication authentication;
+
+  final String createdAt;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'from': from,
+    'to': to,
+    'cc': cc,
+    'bcc': bcc,
+    'replyTo': replyTo,
+    'receivedFor': receivedFor,
+    'subject': subject,
+    'messageId': messageId,
+    'inReplyTo': inReplyTo,
+    'domainId': domainId,
+    'size': size,
+    'truncated': truncated,
+    'attachments': attachments.map((item) => item.toJson()).toList(),
+    'authentication': authentication.toJson(),
+    'createdAt': createdAt,
+  };
+}
+
+/// One item of attachments in ReceivedEmailSummaryItem.
+final class ReceivedEmailSummaryItemAttachment {
+  const ReceivedEmailSummaryItemAttachment({
+    required this.id,
+    required this.filename,
+    required this.contentType,
+    required this.contentDisposition,
+    this.contentId,
+    required this.size,
+  });
+
+  /// A ReceivedEmailSummaryItemAttachment out of the API's JSON.
+  factory ReceivedEmailSummaryItemAttachment.fromJson(
+    Map<String, Object?> json,
+  ) {
+    return ReceivedEmailSummaryItemAttachment(
+      id: json['id'] as String,
+      filename: json['filename'] as String,
+      contentType: json['contentType'] as String,
+      contentDisposition: json['contentDisposition'] as String,
+      contentId: json['contentId'] as String?,
+      size: json['size'] as int,
+    );
+  }
+
+  final String id;
+
+  final String filename;
+
+  final String contentType;
+
+  final String contentDisposition;
+
+  final String? contentId;
+
+  final int size;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'filename': filename,
+    'contentType': contentType,
+    'contentDisposition': contentDisposition,
+    'contentId': contentId,
+    'size': size,
+  };
+}
+
+/// The authentication of ReceivedEmailSummaryItem.
+final class ReceivedEmailSummaryItemAuthentication {
+  const ReceivedEmailSummaryItemAuthentication({
+    required this.spf,
+    required this.dkim,
+    required this.dmarc,
+  });
+
+  /// A ReceivedEmailSummaryItemAuthentication out of the API's JSON.
+  factory ReceivedEmailSummaryItemAuthentication.fromJson(
+    Map<String, Object?> json,
+  ) {
+    return ReceivedEmailSummaryItemAuthentication(
+      spf: json['spf'] as String,
+      dkim: json['dkim'] as String,
+      dmarc: json['dmarc'] as String,
+    );
+  }
+
+  final String spf;
+
+  final String dkim;
+
+  final String dmarc;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {'spf': spf, 'dkim': dkim, 'dmarc': dmarc};
+}
+
+/// SendingHealth is a resource of meeng's API.
+final class SendingHealth {
+  const SendingHealth({
+    required this.status,
+    required this.known,
+    this.checkedAt,
+    required this.summary,
+    required this.causes,
+    required this.listings,
+    required this.refusalsLast24Hours,
+    required this.refusalsLimit,
+    required this.whatWeAreDoing,
+    required this.whatItMeans,
+  });
+
+  /// A SendingHealth out of the API's JSON.
+  factory SendingHealth.fromJson(Map<String, Object?> json) {
+    return SendingHealth(
+      status: json['status'] as String,
+      known: json['known'] as bool,
+      checkedAt: json['checkedAt'] as String?,
+      summary: json['summary'] as String,
+      causes: readList(
+        json['causes'],
+        (value) => SendingHealthCause.fromJson(readObject(value)),
+      ),
+      listings: readList(
+        json['listings'],
+        (value) => SendingHealthListing.fromJson(readObject(value)),
+      ),
+      refusalsLast24Hours: json['refusalsLast24Hours'] as int,
+      refusalsLimit: json['refusalsLimit'] as int,
+      whatWeAreDoing: json['whatWeAreDoing'] as String,
+      whatItMeans: json['whatItMeans'] as String,
+    );
+  }
+
+  final String status;
+
+  final bool known;
+
+  final String? checkedAt;
+
+  final String summary;
+
+  final List<SendingHealthCause> causes;
+
+  final List<SendingHealthListing> listings;
+
+  final int refusalsLast24Hours;
+
+  final int refusalsLimit;
+
+  final String whatWeAreDoing;
+
+  final String whatItMeans;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'status': status,
+    'known': known,
+    'checkedAt': checkedAt,
+    'summary': summary,
+    'causes': causes.map((item) => item.toJson()).toList(),
+    'listings': listings.map((item) => item.toJson()).toList(),
+    'refusalsLast24Hours': refusalsLast24Hours,
+    'refusalsLimit': refusalsLimit,
+    'whatWeAreDoing': whatWeAreDoing,
+    'whatItMeans': whatItMeans,
+  };
+}
+
+/// One item of causes in SendingHealth.
+final class SendingHealthCause {
+  const SendingHealthCause({required this.code, required this.message});
+
+  /// A SendingHealthCause out of the API's JSON.
+  factory SendingHealthCause.fromJson(Map<String, Object?> json) {
+    return SendingHealthCause(
+      code: json['code'] as String,
+      message: json['message'] as String,
+    );
+  }
+
+  final String code;
+
+  final String message;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {'code': code, 'message': message};
+}
+
+/// One item of listings in SendingHealth.
+final class SendingHealthListing {
+  const SendingHealthListing({
+    required this.kind,
+    required this.target,
+    required this.lists,
+  });
+
+  /// A SendingHealthListing out of the API's JSON.
+  factory SendingHealthListing.fromJson(Map<String, Object?> json) {
+    return SendingHealthListing(
+      kind: json['kind'] as String,
+      target: json['target'] as String,
+      lists: readList(json['lists'], readString),
+    );
+  }
+
+  final String kind;
+
+  final String target;
+
+  final List<String> lists;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'kind': kind,
+    'target': target,
+    'lists': lists,
+  };
 }
 
 /// The data of webhook.test, which the dashboard sends to try an endpoint.

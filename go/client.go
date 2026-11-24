@@ -46,13 +46,14 @@ type Client struct {
 	maxRetries int
 	retryDelay time.Duration
 	// setupErr is why the client cannot call, answered by every call.
-	setupErr     error
-	Emails       *EmailsService
-	Domains      *DomainsService
-	Contacts     *ContactsService
-	ContactBooks *ContactBooksService
-	Campaigns    *CampaignsService
-	Analytics    *AnalyticsService
+	setupErr       error
+	Emails         *EmailsService
+	ReceivedEmails *ReceivedEmailsService
+	Domains        *DomainsService
+	Contacts       *ContactsService
+	ContactBooks   *ContactBooksService
+	Campaigns      *CampaignsService
+	Analytics      *AnalyticsService
 }
 
 // Option configures a Client.

@@ -16,6 +16,7 @@ var (
 
 func (c *Client) initServices() {
 	c.Emails = &EmailsService{client: c}
+	c.ReceivedEmails = &ReceivedEmailsService{client: c}
 	c.Domains = &DomainsService{client: c}
 	c.Contacts = &ContactsService{client: c}
 	c.ContactBooks = &ContactBooksService{client: c}
@@ -117,6 +118,71 @@ func (s *EmailsService) Update(ctx context.Context, emailId string, params Email
 func (s *EmailsService) Cancel(ctx context.Context, emailId string, opts ...RequestOption) (*EmailsCancelResponse, error) {
 	var out EmailsCancelResponse
 	err := s.client.do(ctx, http.MethodPost, "/v1/emails/"+url.PathEscape(emailId)+"/cancel", nil, struct{}{}, &out, opts)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ReceivedEmailsService is the API's receivedEmails.
+type ReceivedEmailsService struct{ client *Client }
+
+// ReceivedEmailsListQuery are the filters of receivedEmails.list; a zero field is left out.
+type ReceivedEmailsListQuery struct {
+	// The page, from 1.
+	Page int
+	// The items a page: 1 to 100, 50 by default.
+	Limit int
+	// Only emails created at or after this time (RFC 3339).
+	StartDate string
+	// Only emails created at or before this time (RFC 3339).
+	EndDate string
+	// Only emails of these domains; a list sends one domainId for each value.
+	DomainID []string
+	// Endereços de destino, separados por vírgula.
+	To string
+}
+
+func (p *ReceivedEmailsListQuery) values() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	if p.Page != 0 {
+		q.Set("page", strconv.Itoa(p.Page))
+	}
+	if p.Limit != 0 {
+		q.Set("limit", strconv.Itoa(p.Limit))
+	}
+	if p.StartDate != "" {
+		q.Set("startDate", p.StartDate)
+	}
+	if p.EndDate != "" {
+		q.Set("endDate", p.EndDate)
+	}
+	for _, value := range p.DomainID {
+		q.Add("domainId", value)
+	}
+	if p.To != "" {
+		q.Set("to", p.To)
+	}
+	return q
+}
+
+// List: Lists the emails received at the domains that receive, newest first.
+func (s *ReceivedEmailsService) List(ctx context.Context, query *ReceivedEmailsListQuery, opts ...RequestOption) (*ReceivedEmailSummary, error) {
+	var out ReceivedEmailSummary
+	err := s.client.do(ctx, http.MethodGet, "/v1/emails/receiving", query.values(), nil, &out, opts)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get: Reads one received email with its text, HTML and headers.
+func (s *ReceivedEmailsService) Get(ctx context.Context, emailId string, opts ...RequestOption) (*ReceivedEmail, error) {
+	var out ReceivedEmail
+	err := s.client.do(ctx, http.MethodGet, "/v1/emails/receiving/"+url.PathEscape(emailId), nil, nil, &out, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -500,6 +566,16 @@ func (p *AnalyticsReputationMetricsQuery) values() url.Values {
 func (s *AnalyticsService) ReputationMetrics(ctx context.Context, query *AnalyticsReputationMetricsQuery, opts ...RequestOption) (*AnalyticsReputationMetricsResponse, error) {
 	var out AnalyticsReputationMetricsResponse
 	err := s.client.do(ctx, http.MethodGet, "/v1/analytics/reputation-metrics", query.values(), nil, &out, opts)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SendingHealth: Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+func (s *AnalyticsService) SendingHealth(ctx context.Context, opts ...RequestOption) (*SendingHealth, error) {
+	var out SendingHealth
+	err := s.client.do(ctx, http.MethodGet, "/v1/analytics/sending-health", nil, nil, &out, opts)
 	if err != nil {
 		return nil, err
 	}

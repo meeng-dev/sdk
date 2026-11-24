@@ -45,6 +45,7 @@ defmodule Meeng.Webhooks do
     * `email.clicked`: an EmailClickedPayload
     * `email.failed`: an EmailFailedPayload
     * `email.opened`: an EmailOpenedPayload
+    * `email.received`: an EmailReceivedPayload
     * `email.suppressed`: an EmailSuppressedPayload
     * `webhook.test`: a WebhookTestPayload
   """

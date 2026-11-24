@@ -62,6 +62,9 @@ public typealias EmailFailedWebhookEvent = WebhookMessage<EmailFailedPayload>
 /// The events that carry an EmailOpenedPayload: `email.opened`.
 public typealias EmailOpenedWebhookEvent = WebhookMessage<EmailOpenedPayload>
 
+/// The events that carry an EmailReceivedPayload: `email.received`.
+public typealias EmailReceivedWebhookEvent = WebhookMessage<EmailReceivedPayload>
+
 /// The events that carry an EmailSuppressedPayload: `email.suppressed`.
 public typealias EmailSuppressedWebhookEvent = WebhookMessage<EmailSuppressedPayload>
 
@@ -102,6 +105,8 @@ public enum WebhookEvent: Sendable, Hashable {
     case emailFailed(EmailFailedWebhookEvent)
     /// `email.opened`.
     case emailOpened(EmailOpenedWebhookEvent)
+    /// `email.received`.
+    case emailReceived(EmailReceivedWebhookEvent)
     /// `email.suppressed`.
     case emailSuppressed(EmailSuppressedWebhookEvent)
     /// `webhook.test`.
@@ -119,6 +124,7 @@ public enum WebhookEvent: Sendable, Hashable {
         case let .emailClicked(event): event.id
         case let .emailFailed(event): event.id
         case let .emailOpened(event): event.id
+        case let .emailReceived(event): event.id
         case let .emailSuppressed(event): event.id
         case let .test(event): event.id
         case let .unknown(event): event.id
@@ -135,6 +141,7 @@ public enum WebhookEvent: Sendable, Hashable {
         case let .emailClicked(event): event.type
         case let .emailFailed(event): event.type
         case let .emailOpened(event): event.type
+        case let .emailReceived(event): event.type
         case let .emailSuppressed(event): event.type
         case let .test(event): event.type
         case let .unknown(event): event.type
@@ -151,6 +158,7 @@ public enum WebhookEvent: Sendable, Hashable {
         case let .emailClicked(event): event.createdAt
         case let .emailFailed(event): event.createdAt
         case let .emailOpened(event): event.createdAt
+        case let .emailReceived(event): event.createdAt
         case let .emailSuppressed(event): event.createdAt
         case let .test(event): event.createdAt
         case let .unknown(event): event.createdAt
@@ -184,6 +192,8 @@ public enum WebhookEvent: Sendable, Hashable {
             return .emailFailed(try JSONDecoder().decode(EmailFailedWebhookEvent.self, from: body))
         case "email.opened":
             return .emailOpened(try JSONDecoder().decode(EmailOpenedWebhookEvent.self, from: body))
+        case "email.received":
+            return .emailReceived(try JSONDecoder().decode(EmailReceivedWebhookEvent.self, from: body))
         case "email.suppressed":
             return .emailSuppressed(try JSONDecoder().decode(EmailSuppressedWebhookEvent.self, from: body))
         case "webhook.test":

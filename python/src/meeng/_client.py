@@ -14,7 +14,7 @@ from typing import Any
 from urllib.parse import urlencode, urlsplit
 
 from ._errors import ErrorResponse, MeengHTTPError, error_of
-from ._services import EmailsService, DomainsService, ContactsService, ContactBooksService, CampaignsService, AnalyticsService
+from ._services import EmailsService, ReceivedEmailsService, DomainsService, ContactsService, ContactBooksService, CampaignsService, AnalyticsService
 from ._version import API_PREFIX, DEFAULT_BASE_URL, VERSION
 from .webhooks import Webhooks
 
@@ -124,6 +124,8 @@ class Meeng:
         self._retry_delay = max(0.0, retry_delay)
         self._transport = transport or urllib_transport
         self.emails = EmailsService(self)
+        self.received_emails = ReceivedEmailsService(self)
+        self.receivedEmails = self.received_emails
         self.domains = DomainsService(self)
         self.contacts = ContactsService(self)
         self.contact_books = ContactBooksService(self)

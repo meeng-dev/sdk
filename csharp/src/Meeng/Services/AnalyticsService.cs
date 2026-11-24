@@ -38,6 +38,15 @@ public sealed class AnalyticsService
     {
         return await client.RequestAsync(HttpMethod.Get, "/v1/analytics/reputation-metrics", query?.Pairs(), null, MeengJson.Default.AnalyticsReputationMetricsResponse, null, cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>Says whether the platform's sending addresses and domains are on a block list or refused for reputation.</summary>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The sendinghealth.</returns>
+    /// <exception cref="MeengException">The API refused the call.</exception>
+    public async Task<SendingHealth> SendingHealthAsync(CancellationToken cancellationToken = default)
+    {
+        return await client.RequestAsync(HttpMethod.Get, "/v1/analytics/sending-health", null, null, MeengJson.Default.SendingHealth, null, cancellationToken).ConfigureAwait(false);
+    }
 }
 
 /// <summary>The filters of analytics.emailTimeSeries.</summary>

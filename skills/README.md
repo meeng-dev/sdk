@@ -6,10 +6,11 @@ Skills para assistentes de código (Claude Code, Codex, Cursor e outros): cada p
 |---|---|
 | [`meeng-enviar-email`](meeng-enviar-email/SKILL.md) | enviar e-mail pela API (o caminho principal), por SDK ou pelo `MAIL_URL` de um app Arandu: simples, em lote, agendado e com modelo, com links no lugar de anexos; idempotência, erros e limites; a chave "Só envio" e o plano Grátis |
 | [`meeng-dominios`](meeng-dominios/SKILL.md) | cadastrar o domínio de envio, publicar o DNS (MX, SPF, DKIM, DMARC), verificar e resolver o que falta |
+| [`meeng-receber-email`](meeng-receber-email/SKILL.md) | receber e-mail no domínio do dono (a caixa de entrada): ligar o recebimento, publicar o MX `mx.meeng.dev`, ler os e-mails recebidos pela API e pelos SDKs, tratar o webhook `email.received`, SPF, DKIM e DMARC do remetente, conteúdo de terceiros e sem arquivos guardados |
 | [`meeng-webhooks`](meeng-webhooks/SKILL.md) | receber os avisos (entregue, devolvido, aberto...), conferir a assinatura, tratar repetições |
 | [`meeng-contatos-e-campanhas`](meeng-contatos-e-campanhas/SKILL.md) | listas de contatos, dupla confirmação, descadastro, campanhas, LGPD |
 | [`meeng-smtp`](meeng-smtp/SKILL.md) | enviar por SMTP, só como reserva, para sistemas que não chamam API (`smtp.meeng.dev`, portas 587 e 465) |
-| [`meeng-mcp`](meeng-mcp/SKILL.md) | conectar um assistente de IA ao servidor MCP do Meeng.dev (`https://meeng.dev/mcp`, 44 ferramentas, 2 leituras, 3 roteiros) |
+| [`meeng-mcp`](meeng-mcp/SKILL.md) | conectar um assistente de IA ao servidor MCP do Meeng.dev (`https://meeng.dev/mcp`, 46 ferramentas, 2 leituras, 3 roteiros) |
 | [`meeng-migrar-de-outro-provedor`](meeng-migrar-de-outro-provedor/SKILL.md) | trocar o envio de outro provedor para o Meeng.dev, aos poucos e com volta |
 
 ## Como instalar
@@ -25,7 +26,7 @@ cp -R skills/meeng-enviar-email ~/.claude/skills/
 - **Estado dos pacotes.** A versão `0.1.0` dos SDKs está publicada em npm (`@meeng-dev/sdk`), Go (`github.com/meeng-dev/sdk/go`), PyPI, RubyGems e crates.io (`meeng-sdk`), Hex e pub.dev (`meeng_sdk`), NuGet (`MeengDev.Sdk`) e Packagist (`meeng-dev/sdk`); o Swift lê a tag do repositório. O Java (Maven Central) ainda não saiu. As skills mandam conferir a versão no registro antes de escrever uma instalação.
 - **A API é o caminho principal de envio; o SMTP é a reserva.** `meeng-smtp` só vale para o programa que não chama API, e `meeng-mcp` manda testar o endereço e ler a lista real de ferramentas (`tools/list`) antes de prometer algo.
 - **Dois endereços, uma chave.** `https://meeng.dev/api/v1` é a API do Meeng.dev e `https://api.meeng.dev` responde no formato das bibliotecas de outros provedores (basta trocar o endereço base e a chave); um app Arandu usa `MAIL_URL=meeng://<chave>@meeng.dev`. As skills descrevem isso sem citar o nome de nenhum outro produto.
-- **Sem anexos.** O Meeng.dev não anexa nem guarda arquivos: as skills ensinam a pôr o link do arquivo no corpo, e nenhum exemplo usa `attachments`.
+- **Sem anexos.** O Meeng.dev não anexa nem guarda arquivos: as skills ensinam a pôr o link do arquivo no corpo, e nenhum exemplo usa `attachments`. Num e-mail **recebido** ele guarda só o nome, o tipo e o tamanho de cada anexo (`meeng-receber-email`).
 - **A API é a fonte da verdade.** Em caso de dúvida, o contrato é `https://meeng.dev/api/v1/doc`; as skills mandam o assistente nunca inventar campo, rota ou evento.
 
 ## Como mantê-las

@@ -30,6 +30,8 @@ module Meeng
   #
   # * +email.opened+: an EmailOpenedPayload
   #
+  # * +email.received+: an EmailReceivedPayload
+  #
   # * +email.suppressed+: an EmailSuppressedPayload
   #
   # * +webhook.test+: a WebhookTestPayload

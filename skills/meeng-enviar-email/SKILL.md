@@ -55,7 +55,7 @@ Uma chave **"Só envio"** (a opção de criar a chave só para enviar) envia, re
 3. **Enviar um e-mail de teste** para o próprio dono, com o exemplo abaixo.
 4. **Escolher o formato**: envio simples ([`referencias/envio.md`](referencias/envio.md)), lote, agendado ou com link de arquivo ([`referencias/lote-agendamento-e-arquivos.md`](referencias/lote-agendamento-e-arquivos.md)).
 5. **Proteger contra repetição** com `Idempotency-Key` e tratar os erros ([`referencias/idempotencia-e-erros.md`](referencias/idempotencia-e-erros.md)).
-6. **Acompanhar a entrega** por webhook (`meeng-webhooks`) em vez de consultar e-mail por e-mail.
+6. **Acompanhar a entrega** por webhook (`meeng-webhooks`) em vez de consultar e-mail por e-mail. Se o sistema também precisa **receber** as respostas, veja `meeng-receber-email`.
 
 Exemplo mínimo em TypeScript (o SDK devolve `{ data, error }`; uma falha de rede rejeita a promessa):
 

@@ -68,6 +68,7 @@ public final class Meeng {
     private final int maxRetries;
     private final Duration retryDelay;
     private final EmailsService emails;
+    private final ReceivedEmailsService receivedEmails;
     private final DomainsService domains;
     private final ContactsService contacts;
     private final ContactBooksService contactBooks;
@@ -105,6 +106,7 @@ public final class Meeng {
         this.maxRetries = builder.maxRetries;
         this.retryDelay = builder.retryDelay;
         this.emails = new EmailsService(this);
+        this.receivedEmails = new ReceivedEmailsService(this);
         this.domains = new DomainsService(this);
         this.contacts = new ContactsService(this);
         this.contactBooks = new ContactBooksService(this);
@@ -125,6 +127,11 @@ public final class Meeng {
     /** @return the API's emails */
     public EmailsService emails() {
         return emails;
+    }
+
+    /** @return the API's receivedEmails */
+    public ReceivedEmailsService receivedEmails() {
+        return receivedEmails;
     }
 
     /** @return the API's domains */

@@ -62,6 +62,42 @@ public struct EmailsService: Sendable {
     }
 }
 
+/// The API's receivedEmails: `meeng.receivedEmails`.
+public struct ReceivedEmailsService: Sendable {
+    let requester: Requester
+
+    /// Lists the emails received at the domains that receive, newest first.
+    ///
+    /// - Parameters:
+    ///   - page: The page, from 1.
+    ///   - limit: The items a page: 1 to 100, 50 by default.
+    ///   - startDate: Only emails created at or after this time (RFC 3339).
+    ///   - endDate: Only emails created at or before this time (RFC 3339).
+    ///   - domainID: Only emails of these domains; a list sends one domainId for each value.
+    ///   - to: Endereços de destino, separados por vírgula.
+    public func list(page: Int? = nil, limit: Int? = nil, startDate: String? = nil, endDate: String? = nil, domainID: [String]? = nil, to: String? = nil) async throws -> ReceivedEmailSummary {
+        var query: [(String, String?)] = []
+        query.append(("page", page.map(String.init)))
+        query.append(("limit", limit.map(String.init)))
+        query.append(("startDate", startDate))
+        query.append(("endDate", endDate))
+        for value in domainID ?? [] {
+            query.append(("domainId", value))
+        }
+        query.append(("to", to))
+        return try await requester.request(
+            "GET", "/v1/emails/receiving", query: query
+        )
+    }
+
+    /// Reads one received email with its text, HTML and headers.
+    public func get(_ emailID: String) async throws -> ReceivedEmail {
+        return try await requester.request(
+            "GET", "/v1/emails/receiving/\(escape(emailID))"
+        )
+    }
+}
+
 /// The API's domains: `meeng.domains`.
 public struct DomainsService: Sendable {
     let requester: Requester
@@ -304,6 +340,13 @@ public struct AnalyticsService: Sendable {
         query.append(("domainId", domainID))
         return try await requester.request(
             "GET", "/v1/analytics/reputation-metrics", query: query
+        )
+    }
+
+    /// Says whether the platform's sending addresses and domains are on a block list or refused for reputation.
+    public func sendingHealth() async throws -> SendingHealth {
+        return try await requester.request(
+            "GET", "/v1/analytics/sending-health"
         )
     }
 }

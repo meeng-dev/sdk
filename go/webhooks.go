@@ -109,6 +109,13 @@ type EmailOpenedWebhookEvent struct {
 	Data EmailOpenedPayload `json:"data"`
 }
 
+// EmailReceivedWebhookEvent carries an EmailReceivedPayload, for the types
+//   - email.received
+type EmailReceivedWebhookEvent struct {
+	WebhookMessage
+	Data EmailReceivedPayload `json:"data"`
+}
+
 // EmailSuppressedWebhookEvent carries an EmailSuppressedPayload, for the types
 //   - email.suppressed
 type EmailSuppressedWebhookEvent struct {
@@ -275,6 +282,8 @@ func parseWebhookEvent(body []byte) (WebhookEvent, error) {
 		event = &EmailFailedWebhookEvent{}
 	case "email.opened":
 		event = &EmailOpenedWebhookEvent{}
+	case "email.received":
+		event = &EmailReceivedWebhookEvent{}
 	case "email.suppressed":
 		event = &EmailSuppressedWebhookEvent{}
 	case "webhook.test":

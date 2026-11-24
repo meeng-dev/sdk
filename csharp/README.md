@@ -36,6 +36,11 @@ Uma recusa da API lança `MeengException` (`Status`, `Code`, como `NOT_UNIQUE` o
 - `UpdateAsync`: reagenda um e-mail que ainda não saiu.
 - `CancelAsync`: cancela um e-mail agendado.
 
+### `meeng.ReceivedEmails`
+
+- `ListAsync`: lista os e-mails recebidos nos domínios que recebem, do mais novo ao mais velho.
+- `GetAsync`: lê um e-mail recebido com o texto, o HTML e os cabeçalhos.
+
 ### `meeng.Domains`
 
 - `ListAsync`: lista os domínios de envio do time.
@@ -77,6 +82,7 @@ Uma recusa da API lança `MeengException` (`Status`, `Code`, como `NOT_UNIQUE` o
 
 - `EmailTimeSeriesAsync`: conta e-mails por dia nos últimos 7 ou 30 dias.
 - `ReputationMetricsAsync`: lê as taxas de rejeição e de reclamação da reputação de envio.
+- `SendingHealthAsync`: diz se os endereços e os domínios de envio da plataforma estão em lista de bloqueio ou recusados pela reputação.
 
 Os parâmetros de caminho são `string`; os filtros de listagem são o `<Recurso><Método>Query` (uma lista em `DomainId` vira um `domainId` por valor). `Emails.SendAsync` e `Emails.BatchAsync` aceitam `new RequestOptions { IdempotencyKey = "pedido-1" }`: a mesma chave com o mesmo corpo devolve o primeiro resultado. Os destinatários são `IReadOnlyList<string>`; a API aceita uma string solta, e o SDK a lê como lista de um item.
 
@@ -185,7 +191,7 @@ if (evento is EmailWebhookEvent email)
 
 A assinatura é `v1=` mais o HMAC-SHA256, em hexadecimal, de `{timestamp}.{corpo}` com o segredo do webhook; o timestamp vem em milissegundos. A tolerância padrão é de 5 minutos (`WebhookOptions.Tolerance`; negativa desliga a checagem; `WebhookOptions.Secret` troca o segredo de uma checagem). Os cabeçalhos são `X-Meeng-Signature`, `X-Meeng-Timestamp`, `X-Meeng-Event` e `X-Meeng-Call`.
 
-Eventos: `contact.created`, `contact.updated`, `contact.deleted`, `domain.created`, `domain.verified`, `domain.updated`, `domain.deleted`, `email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.cancelled`, `email.bounced`, `email.clicked`, `email.failed`, `email.opened`, `email.suppressed`, `webhook.test`. Um tipo que o SDK não conhece vira `UnknownWebhookEvent`.
+Eventos: `contact.created`, `contact.updated`, `contact.deleted`, `domain.created`, `domain.verified`, `domain.updated`, `domain.deleted`, `email.queued`, `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.rejected`, `email.rendering_failure`, `email.complained`, `email.cancelled`, `email.bounced`, `email.clicked`, `email.failed`, `email.opened`, `email.received`, `email.suppressed`, `webhook.test`. Um tipo que o SDK não conhece vira `UnknownWebhookEvent`.
 
 ## Desenvolvimento
 

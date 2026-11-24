@@ -23,6 +23,8 @@ test("every method makes the call the contract describes", { skip }, async () =>
     ["emails.list", meeng.emails.list({ "page": 2, "limit": 10, "startDate": "2026-11-01T00:00:00Z", "endDate": "2026-11-30T00:00:00Z", "domainId": ["1", "2"] })],
     ["emails.update", meeng.emails.update("id_emailid", { "scheduledAt": "2026-12-01T09:00:00Z" })],
     ["emails.cancel", meeng.emails.cancel("id_emailid")],
+    ["receivedEmails.list", meeng.receivedEmails.list({ "page": 2, "limit": 10, "startDate": "2026-11-01T00:00:00Z", "endDate": "2026-11-30T00:00:00Z", "domainId": ["1", "2"], "to": "suporte@inbox.example.com" })],
+    ["receivedEmails.get", meeng.receivedEmails.get("id_emailid")],
     ["domains.list", meeng.domains.list()],
     ["domains.create", meeng.domains.create({ "name": "example.com", "region": "us-east-1" })],
     ["domains.verify", meeng.domains.verify("id_id")],
@@ -50,6 +52,7 @@ test("every method makes the call the contract describes", { skip }, async () =>
     ["campaigns.resume", meeng.campaigns.resume("id_campaignid")],
     ["analytics.emailTimeSeries", meeng.analytics.emailTimeSeries({ "days": "7", "domainId": "1" })],
     ["analytics.reputationMetrics", meeng.analytics.reputationMetrics({ "domainId": "1" })],
+    ["analytics.sendingHealth", meeng.analytics.sendingHealth()],
   ] as const;
   for (const [name, answer] of answers) {
     const { error } = await answer;
