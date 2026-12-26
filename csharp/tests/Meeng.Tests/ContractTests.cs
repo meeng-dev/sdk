@@ -47,6 +47,7 @@ public class ContractTests
         try { await meeng.Domains.CreateAsync(new DomainsCreateParams { Name = "example.com", Region = "us-east-1" }); } catch (Exception e) { failures.Add("domains.create: " + e.Message); }
         try { await meeng.Domains.VerifyAsync("id_id"); } catch (Exception e) { failures.Add("domains.verify: " + e.Message); }
         try { await meeng.Domains.GetAsync("id_id"); } catch (Exception e) { failures.Add("domains.get: " + e.Message); }
+        try { await meeng.Domains.DmarcAsync("id_id", new DomainsDmarcQuery { Days = 2 }); } catch (Exception e) { failures.Add("domains.dmarc: " + e.Message); }
         try { await meeng.Domains.DeleteAsync("id_id"); } catch (Exception e) { failures.Add("domains.delete: " + e.Message); }
         try { await meeng.Contacts.CreateAsync("id_contactbookid", new ContactsCreateParams { Email = "hello@example.com" }); } catch (Exception e) { failures.Add("contacts.create: " + e.Message); }
         try { await meeng.Contacts.ListAsync("id_contactbookid", new ContactsListQuery { Emails = "a@example.com", Page = 2, Limit = 10, Ids = "c1,c2" }); } catch (Exception e) { failures.Add("contacts.list: " + e.Message); }

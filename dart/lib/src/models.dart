@@ -1396,6 +1396,254 @@ final class Domain {
   };
 }
 
+/// DomainDmarc is a resource of meeng's API.
+final class DomainDmarc {
+  const DomainDmarc({
+    required this.domainId,
+    required this.domain,
+    required this.reportAddress,
+    required this.configured,
+    this.publishedRecord,
+    this.suggestedRecord,
+    required this.period,
+    required this.totals,
+    required this.sources,
+    required this.reporters,
+    this.recommendation,
+  });
+
+  /// A DomainDmarc out of the API's JSON.
+  factory DomainDmarc.fromJson(Map<String, Object?> json) {
+    return DomainDmarc(
+      domainId: json['domainId'] as int,
+      domain: json['domain'] as String,
+      reportAddress: json['reportAddress'] as String,
+      configured: json['configured'] as bool,
+      publishedRecord: json['publishedRecord'] as String?,
+      suggestedRecord: json['suggestedRecord'] as String?,
+      period: DomainDmarcPeriod.fromJson(readObject(json['period'])),
+      totals: DomainDmarcTotals.fromJson(readObject(json['totals'])),
+      sources: readList(
+        json['sources'],
+        (value) => DomainDmarcSource.fromJson(readObject(value)),
+      ),
+      reporters: readList(
+        json['reporters'],
+        (value) => DomainDmarcReporter.fromJson(readObject(value)),
+      ),
+      recommendation: readOptional(
+        json['recommendation'],
+        (value) => DomainDmarcRecommendation.fromJson(readObject(value)),
+      ),
+    );
+  }
+
+  final int domainId;
+
+  final String domain;
+
+  final String reportAddress;
+
+  final bool configured;
+
+  final String? publishedRecord;
+
+  final String? suggestedRecord;
+
+  final DomainDmarcPeriod period;
+
+  final DomainDmarcTotals totals;
+
+  final List<DomainDmarcSource> sources;
+
+  final List<DomainDmarcReporter> reporters;
+
+  final DomainDmarcRecommendation? recommendation;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'domainId': domainId,
+    'domain': domain,
+    'reportAddress': reportAddress,
+    'configured': configured,
+    'publishedRecord': publishedRecord,
+    'suggestedRecord': suggestedRecord,
+    'period': period.toJson(),
+    'totals': totals.toJson(),
+    'sources': sources.map((item) => item.toJson()).toList(),
+    'reporters': reporters.map((item) => item.toJson()).toList(),
+    'recommendation': recommendation?.toJson(),
+  };
+}
+
+/// The period of DomainDmarc.
+final class DomainDmarcPeriod {
+  const DomainDmarcPeriod({
+    required this.start,
+    required this.end,
+    required this.days,
+  });
+
+  /// A DomainDmarcPeriod out of the API's JSON.
+  factory DomainDmarcPeriod.fromJson(Map<String, Object?> json) {
+    return DomainDmarcPeriod(
+      start: json['start'] as String,
+      end: json['end'] as String,
+      days: json['days'] as int,
+    );
+  }
+
+  final String start;
+
+  final String end;
+
+  final int days;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {'start': start, 'end': end, 'days': days};
+}
+
+/// The recommendation of DomainDmarc.
+final class DomainDmarcRecommendation {
+  const DomainDmarcRecommendation({
+    required this.policy,
+    required this.message,
+  });
+
+  /// A DomainDmarcRecommendation out of the API's JSON.
+  factory DomainDmarcRecommendation.fromJson(Map<String, Object?> json) {
+    return DomainDmarcRecommendation(
+      policy: json['policy'] as String,
+      message: json['message'] as String,
+    );
+  }
+
+  final String policy;
+
+  final String message;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {'policy': policy, 'message': message};
+}
+
+/// One item of reporters in DomainDmarc.
+final class DomainDmarcReporter {
+  const DomainDmarcReporter({
+    required this.orgName,
+    required this.reports,
+    required this.messages,
+  });
+
+  /// A DomainDmarcReporter out of the API's JSON.
+  factory DomainDmarcReporter.fromJson(Map<String, Object?> json) {
+    return DomainDmarcReporter(
+      orgName: json['orgName'] as String,
+      reports: json['reports'] as int,
+      messages: json['messages'] as int,
+    );
+  }
+
+  final String orgName;
+
+  final int reports;
+
+  final int messages;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'orgName': orgName,
+    'reports': reports,
+    'messages': messages,
+  };
+}
+
+/// One item of sources in DomainDmarc.
+final class DomainDmarcSource {
+  const DomainDmarcSource({
+    required this.name,
+    required this.ips,
+    required this.messages,
+    required this.dkimAligned,
+    required this.spfAligned,
+    required this.dmarcPass,
+  });
+
+  /// A DomainDmarcSource out of the API's JSON.
+  factory DomainDmarcSource.fromJson(Map<String, Object?> json) {
+    return DomainDmarcSource(
+      name: json['name'] as String,
+      ips: readList(json['ips'], readString),
+      messages: json['messages'] as int,
+      dkimAligned: json['dkimAligned'] as int,
+      spfAligned: json['spfAligned'] as int,
+      dmarcPass: json['dmarcPass'] as int,
+    );
+  }
+
+  final String name;
+
+  final List<String> ips;
+
+  final int messages;
+
+  final int dkimAligned;
+
+  final int spfAligned;
+
+  final int dmarcPass;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'ips': ips,
+    'messages': messages,
+    'dkimAligned': dkimAligned,
+    'spfAligned': spfAligned,
+    'dmarcPass': dmarcPass,
+  };
+}
+
+/// The totals of DomainDmarc.
+final class DomainDmarcTotals {
+  const DomainDmarcTotals({
+    required this.messages,
+    required this.dmarcPass,
+    required this.dmarcFail,
+    required this.passRate,
+    required this.reports,
+  });
+
+  /// A DomainDmarcTotals out of the API's JSON.
+  factory DomainDmarcTotals.fromJson(Map<String, Object?> json) {
+    return DomainDmarcTotals(
+      messages: json['messages'] as int,
+      dmarcPass: json['dmarcPass'] as int,
+      dmarcFail: json['dmarcFail'] as int,
+      passRate: readDouble(json['passRate']),
+      reports: json['reports'] as int,
+    );
+  }
+
+  final int messages;
+
+  final int dmarcPass;
+
+  final int dmarcFail;
+
+  final double passRate;
+
+  final int reports;
+
+  /// The JSON the API answers.
+  Map<String, Object?> toJson() => {
+    'messages': messages,
+    'dmarcPass': dmarcPass,
+    'dmarcFail': dmarcFail,
+    'passRate': passRate,
+    'reports': reports,
+  };
+}
+
 /// One item of dnsRecords in Domain.
 final class DomainDnsRecord {
   const DomainDnsRecord({
@@ -2582,7 +2830,15 @@ final class EmailsBatchParams {
 
   final String? html;
 
-  /// Cabeçalhos personalizados do e-mail, do nome ao valor.
+  /// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe
+  /// segue como você escreveu, com um ou mais endereços entre &lt; &gt;
+  /// separados por vírgula (https, http ou mailto); quando um deles é https, o
+  /// Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click
+  /// (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o
+  /// endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um
+  /// List-Unsubscribe fora desse formato é descartado em silêncio. Nas
+  /// campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de
+  /// cada contato.
   final Map<String, Object?>? headers;
 
   final String? scheduledAt;
@@ -2797,7 +3053,15 @@ final class EmailsSendParams {
 
   final String? html;
 
-  /// Cabeçalhos personalizados do e-mail, do nome ao valor.
+  /// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe
+  /// segue como você escreveu, com um ou mais endereços entre &lt; &gt;
+  /// separados por vírgula (https, http ou mailto); quando um deles é https, o
+  /// Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click
+  /// (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o
+  /// endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um
+  /// List-Unsubscribe fora desse formato é descartado em silêncio. Nas
+  /// campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de
+  /// cada contato.
   final Map<String, Object?>? headers;
 
   final String? scheduledAt;

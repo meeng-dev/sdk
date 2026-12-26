@@ -42,6 +42,8 @@ class ContractTest(unittest.TestCase):
             meeng.domains.verify("id_id")
         with self.subTest("domains.get"):
             meeng.domains.get("id_id")
+        with self.subTest("domains.dmarc"):
+            meeng.domains.dmarc("id_id", days=2)
         with self.subTest("domains.delete"):
             meeng.domains.delete("id_id")
         with self.subTest("contacts.create"):

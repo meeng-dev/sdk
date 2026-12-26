@@ -106,6 +106,14 @@ class DomainsService:
         data, error = self._client.request("GET", f"/v1/domains/{segment(id)}")
         return data, error
 
+    def dmarc(self, id: str | int, *, days: int | None = None) -> tuple[models.DomainDmarc | None, ErrorResponse | None]:
+        """Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua."""
+        query = {
+            "days": days,
+        }
+        data, error = self._client.request("GET", f"/v1/domains/{segment(id)}/dmarc", query=query)
+        return data, error
+
     def delete(self, id: str | int) -> tuple[models.DomainsDeleteResponse | None, ErrorResponse | None]:
         """Removes a domain."""
         data, error = self._client.request("DELETE", f"/v1/domains/{segment(id)}")

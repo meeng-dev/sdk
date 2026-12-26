@@ -62,6 +62,7 @@ Campos opcionais do corpo são ponteiros; campos que a API pode devolver como `n
 - `Create`: adiciona um domínio de envio e devolve os registros DNS a publicar.
 - `Verify`: pede para conferir de novo os registros DNS do domínio.
 - `Get`: lê um domínio com os seus registros DNS.
+- `Dmarc`: lê o que os relatórios DMARC dizem de um domínio nos últimos dias, com o endereço a acrescentar ao `rua`.
 - `Delete`: remove um domínio.
 
 ### `client.Contacts`

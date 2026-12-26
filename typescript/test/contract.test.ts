@@ -29,6 +29,7 @@ test("every method makes the call the contract describes", { skip }, async () =>
     ["domains.create", meeng.domains.create({ "name": "example.com", "region": "us-east-1" })],
     ["domains.verify", meeng.domains.verify("id_id")],
     ["domains.get", meeng.domains.get("id_id")],
+    ["domains.dmarc", meeng.domains.dmarc("id_id", { "days": 2 })],
     ["domains.delete", meeng.domains.delete("id_id")],
     ["contacts.create", meeng.contacts.create("id_contactbookid", { "email": "hello@example.com" })],
     ["contacts.list", meeng.contacts.list("id_contactbookid", { "emails": "a@example.com", "page": 2, "limit": 10, "ids": "c1,c2" })],

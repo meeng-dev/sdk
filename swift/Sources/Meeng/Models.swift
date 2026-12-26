@@ -693,6 +693,156 @@ public struct Domain: Codable, Sendable, Hashable {
     }
 }
 
+/// DomainDmarc is a resource of meeng's API.
+public struct DomainDmarc: Codable, Sendable, Hashable {
+    public let domainID: Int
+    public let domain: String
+    public let reportAddress: String
+    public let configured: Bool
+    public let publishedRecord: String?
+    public let suggestedRecord: String?
+    public let period: DomainDmarcPeriod
+    public let totals: DomainDmarcTotals
+    public let sources: [DomainDmarcSource]
+    public let reporters: [DomainDmarcReporter]
+    public let recommendation: DomainDmarcRecommendation?
+
+    public init(domainID: Int, domain: String, reportAddress: String, configured: Bool, publishedRecord: String?, suggestedRecord: String?, period: DomainDmarcPeriod, totals: DomainDmarcTotals, sources: [DomainDmarcSource], reporters: [DomainDmarcReporter], recommendation: DomainDmarcRecommendation?) {
+        self.domainID = domainID
+        self.domain = domain
+        self.reportAddress = reportAddress
+        self.configured = configured
+        self.publishedRecord = publishedRecord
+        self.suggestedRecord = suggestedRecord
+        self.period = period
+        self.totals = totals
+        self.sources = sources
+        self.reporters = reporters
+        self.recommendation = recommendation
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case domainID = "domainId"
+        case domain
+        case reportAddress
+        case configured
+        case publishedRecord
+        case suggestedRecord
+        case period
+        case totals
+        case sources
+        case reporters
+        case recommendation
+    }
+}
+
+/// The period of DomainDmarc.
+public struct DomainDmarcPeriod: Codable, Sendable, Hashable {
+    public let start: String
+    public let end: String
+    public let days: Int
+
+    public init(start: String, end: String, days: Int) {
+        self.start = start
+        self.end = end
+        self.days = days
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case start
+        case end
+        case days
+    }
+}
+
+/// The recommendation of DomainDmarc.
+public struct DomainDmarcRecommendation: Codable, Sendable, Hashable {
+    public let policy: String
+    public let message: String
+
+    public init(policy: String, message: String) {
+        self.policy = policy
+        self.message = message
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case policy
+        case message
+    }
+}
+
+/// One item of reporters in DomainDmarc.
+public struct DomainDmarcReporter: Codable, Sendable, Hashable {
+    public let orgName: String
+    public let reports: Int
+    public let messages: Int
+
+    public init(orgName: String, reports: Int, messages: Int) {
+        self.orgName = orgName
+        self.reports = reports
+        self.messages = messages
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case orgName
+        case reports
+        case messages
+    }
+}
+
+/// One item of sources in DomainDmarc.
+public struct DomainDmarcSource: Codable, Sendable, Hashable {
+    public let name: String
+    public let ips: [String]
+    public let messages: Int
+    public let dkimAligned: Int
+    public let spfAligned: Int
+    public let dmarcPass: Int
+
+    public init(name: String, ips: [String], messages: Int, dkimAligned: Int, spfAligned: Int, dmarcPass: Int) {
+        self.name = name
+        self.ips = ips
+        self.messages = messages
+        self.dkimAligned = dkimAligned
+        self.spfAligned = spfAligned
+        self.dmarcPass = dmarcPass
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case name
+        case ips
+        case messages
+        case dkimAligned
+        case spfAligned
+        case dmarcPass
+    }
+}
+
+/// The totals of DomainDmarc.
+public struct DomainDmarcTotals: Codable, Sendable, Hashable {
+    public let messages: Int
+    public let dmarcPass: Int
+    public let dmarcFail: Int
+    public let passRate: Double
+    public let reports: Int
+
+    public init(messages: Int, dmarcPass: Int, dmarcFail: Int, passRate: Double, reports: Int) {
+        self.messages = messages
+        self.dmarcPass = dmarcPass
+        self.dmarcFail = dmarcFail
+        self.passRate = passRate
+        self.reports = reports
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case messages
+        case dmarcPass
+        case dmarcFail
+        case passRate
+        case reports
+    }
+}
+
 /// One item of dnsRecords in Domain.
 public struct DomainDnsRecord: Codable, Sendable, Hashable {
     public let type: String
@@ -2211,7 +2361,7 @@ public struct EmailsBatchParams: Encodable, Sendable, Hashable {
     public var bcc: StringList?
     public var text: String?
     public var html: String?
-    /// Cabeçalhos personalizados do e-mail, do nome ao valor.
+    /// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
     public var headers: [String: JSONValue]?
     public var scheduledAt: String?
     public var inReplyToID: String?
@@ -2284,7 +2434,7 @@ public struct EmailsSendParams: Encodable, Sendable, Hashable {
     public var bcc: StringList?
     public var text: String?
     public var html: String?
-    /// Cabeçalhos personalizados do e-mail, do nome ao valor.
+    /// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
     public var headers: [String: JSONValue]?
     public var scheduledAt: String?
     public var inReplyToID: String?

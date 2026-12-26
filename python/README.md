@@ -48,6 +48,7 @@ Sem argumentos, `Meeng()` lê a chave de `MEENG_API_KEY` e o endereço do app de
 - `create`: adiciona um domínio de envio e devolve os registros DNS a publicar.
 - `verify`: pede para conferir de novo os registros DNS do domínio.
 - `get`: lê um domínio com os seus registros DNS.
+- `dmarc`: lê o que os relatórios DMARC dizem de um domínio nos últimos dias, com o endereço a acrescentar ao `rua`.
 - `delete`: remove um domínio.
 
 ### `meeng.contacts`

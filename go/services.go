@@ -232,6 +232,33 @@ func (s *DomainsService) Get(ctx context.Context, id string, opts ...RequestOpti
 	return &out, nil
 }
 
+// DomainsDmarcQuery are the filters of domains.dmarc; a zero field is left out.
+type DomainsDmarcQuery struct {
+	// Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.
+	Days int
+}
+
+func (p *DomainsDmarcQuery) values() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	if p.Days != 0 {
+		q.Set("days", strconv.Itoa(p.Days))
+	}
+	return q
+}
+
+// Dmarc: Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+func (s *DomainsService) Dmarc(ctx context.Context, id string, query *DomainsDmarcQuery, opts ...RequestOption) (*DomainDmarc, error) {
+	var out DomainDmarc
+	err := s.client.do(ctx, http.MethodGet, "/v1/domains/"+url.PathEscape(id)+"/dmarc", query.values(), nil, &out, opts)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Delete: Removes a domain.
 func (s *DomainsService) Delete(ctx context.Context, id string, opts ...RequestOption) (*DomainsDeleteResponse, error) {
 	var out DomainsDeleteResponse

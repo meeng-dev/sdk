@@ -108,6 +108,11 @@ void main() {
       failures.add('domains.get: $error');
     }
     try {
+      await meeng.domains.dmarc('id_id', days: 2);
+    } on Object catch (error) {
+      failures.add('domains.dmarc: $error');
+    }
+    try {
       await meeng.domains.delete('id_id');
     } on Object catch (error) {
       failures.add('domains.delete: $error');

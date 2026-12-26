@@ -367,6 +367,60 @@ type Domain struct {
 	DNSRecords        []DomainDnsRecord `json:"dnsRecords"`
 }
 
+// DomainDmarc is a resource of meeng's API.
+type DomainDmarc struct {
+	DomainID        int64                      `json:"domainId"`
+	Domain          string                     `json:"domain"`
+	ReportAddress   string                     `json:"reportAddress"`
+	Configured      bool                       `json:"configured"`
+	PublishedRecord *string                    `json:"publishedRecord"`
+	SuggestedRecord *string                    `json:"suggestedRecord"`
+	Period          DomainDmarcPeriod          `json:"period"`
+	Totals          DomainDmarcTotals          `json:"totals"`
+	Sources         []DomainDmarcSource        `json:"sources"`
+	Reporters       []DomainDmarcReporter      `json:"reporters"`
+	Recommendation  *DomainDmarcRecommendation `json:"recommendation"`
+}
+
+// The period of DomainDmarc.
+type DomainDmarcPeriod struct {
+	Start string `json:"start"`
+	End   string `json:"end"`
+	Days  int64  `json:"days"`
+}
+
+// The recommendation of DomainDmarc.
+type DomainDmarcRecommendation struct {
+	Policy  string `json:"policy"`
+	Message string `json:"message"`
+}
+
+// One item of reporters in DomainDmarc.
+type DomainDmarcReporter struct {
+	OrgName  string `json:"orgName"`
+	Reports  int64  `json:"reports"`
+	Messages int64  `json:"messages"`
+}
+
+// One item of sources in DomainDmarc.
+type DomainDmarcSource struct {
+	Name        string   `json:"name"`
+	Ips         []string `json:"ips"`
+	Messages    int64    `json:"messages"`
+	DKIMAligned int64    `json:"dkimAligned"`
+	SPFAligned  int64    `json:"spfAligned"`
+	DmarcPass   int64    `json:"dmarcPass"`
+}
+
+// The totals of DomainDmarc.
+type DomainDmarcTotals struct {
+	Messages  int64   `json:"messages"`
+	DmarcPass int64   `json:"dmarcPass"`
+	DmarcFail int64   `json:"dmarcFail"`
+	PassRate  float64 `json:"passRate"`
+	Reports   int64   `json:"reports"`
+}
+
 // One item of dnsRecords in Domain.
 type DomainDnsRecord struct {
 	Type        string  `json:"type"`
@@ -625,7 +679,7 @@ type EmailsBatchParams struct {
 	Bcc       StringList     `json:"bcc,omitempty"`
 	Text      *string        `json:"text,omitempty"`
 	HTML      *string        `json:"html,omitempty"`
-	// Cabeçalhos personalizados do e-mail, do nome ao valor.
+	// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
 	Headers     map[string]any `json:"headers,omitempty"`
 	ScheduledAt *string        `json:"scheduledAt,omitempty"`
 	InReplyToID *string        `json:"inReplyToId,omitempty"`
@@ -680,7 +734,7 @@ type EmailsSendParams struct {
 	Bcc       StringList     `json:"bcc,omitempty"`
 	Text      *string        `json:"text,omitempty"`
 	HTML      *string        `json:"html,omitempty"`
-	// Cabeçalhos personalizados do e-mail, do nome ao valor.
+	// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
 	Headers     map[string]any `json:"headers,omitempty"`
 	ScheduledAt *string        `json:"scheduledAt,omitempty"`
 	InReplyToID *string        `json:"inReplyToId,omitempty"`

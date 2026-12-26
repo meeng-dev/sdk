@@ -47,6 +47,7 @@ Uma recusa da API lança `MeengException` (`Status`, `Code`, como `NOT_UNIQUE` o
 - `CreateAsync`: adiciona um domínio de envio e devolve os registros DNS a publicar.
 - `VerifyAsync`: pede para conferir de novo os registros DNS do domínio.
 - `GetAsync`: lê um domínio com os seus registros DNS.
+- `DmarcAsync`: lê o que os relatórios DMARC dizem de um domínio nos últimos dias, com o endereço a acrescentar ao `rua`.
 - `DeleteAsync`: remove um domínio.
 
 ### `meeng.Contacts`

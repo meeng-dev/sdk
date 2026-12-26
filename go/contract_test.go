@@ -61,6 +61,9 @@ func TestEveryMethodMakesTheCallTheContractDescribes(t *testing.T) {
 	if _, err := client.Domains.Get(ctx, "id_id"); err != nil {
 		t.Errorf("domains.get: %v", err)
 	}
+	if _, err := client.Domains.Dmarc(ctx, "id_id", &DomainsDmarcQuery{Days: 2}); err != nil {
+		t.Errorf("domains.dmarc: %v", err)
+	}
 	if _, err := client.Domains.Delete(ctx, "id_id"); err != nil {
 		t.Errorf("domains.delete: %v", err)
 	}

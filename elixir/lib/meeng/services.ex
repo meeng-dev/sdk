@@ -216,6 +216,20 @@ defmodule Meeng.Domains do
   end
 
   @doc """
+  Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+
+  The path parameters are strings or integers.
+
+  Options, the filters, named in snake case:
+  `:days`: Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.
+  """
+  @spec dmarc(Client.t(), String.t() | integer(), keyword()) ::
+          {:ok, map()} | {:error, Error.t()}
+  def dmarc(client, id, opts \\ []) do
+    Client.request(client, "GET", "/v1/domains/" <> Client.segment(id) <> "/dmarc", query: [{"days", opts[:days]}])
+  end
+
+  @doc """
   Removes a domain.
 
   The path parameters are strings or integers.

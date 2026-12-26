@@ -51,6 +51,7 @@ var operations = []operationDef{
 	{Key: "POST /v1/domains", Service: "domains", Name: "create", Summary: "Adds a sending domain and returns the DNS records to publish", Readme: "adiciona um domínio de envio e devolve os registros DNS a publicar", Response: "Domain"},
 	{Key: "PUT /v1/domains/{id}/verify", Service: "domains", Name: "verify", Summary: "Asks for the domain's DNS records to be checked again", Readme: "pede para conferir de novo os registros DNS do domínio"},
 	{Key: "GET /v1/domains/{id}", Service: "domains", Name: "get", Summary: "Reads one domain with its DNS records", Readme: "lê um domínio com os seus registros DNS", Response: "Domain"},
+	{Key: "GET /v1/domains/{id}/dmarc", Service: "domains", Name: "dmarc", Summary: "Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua", Readme: "lê o que os relatórios DMARC dizem de um domínio nos últimos dias, com o endereço a acrescentar ao `rua`", Response: "DomainDmarc"},
 	{Key: "DELETE /v1/domains/{id}", Service: "domains", Name: "delete", Summary: "Removes a domain", Readme: "remove um domínio"},
 
 	{Key: "POST /v1/contactBooks/{contactBookId}/contacts", Service: "contacts", Name: "create", Summary: "Adds a contact to a contact book", Readme: "adiciona um contato a uma lista de contatos"},

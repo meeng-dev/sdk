@@ -113,6 +113,12 @@ export class ReceivedEmailsService {
   }
 }
 
+/** The filters of domains.dmarc. */
+export interface DomainsDmarcQuery {
+  /** Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou. */
+  days?: number;
+}
+
 /** The API's domains. */
 export class DomainsService {
   readonly #client: Requester;
@@ -147,6 +153,13 @@ export class DomainsService {
    */
   async get(id: string | number, options?: CallOptions): Promise<Result<models.Domain>> {
     return this.#client.request<models.Domain>("GET", `/v1/domains/${encodeURIComponent(String(id))}`, { options });
+  }
+
+  /**
+   * Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+   */
+  async dmarc(id: string | number, query: DomainsDmarcQuery = {}, options?: CallOptions): Promise<Result<models.DomainDmarc>> {
+    return this.#client.request<models.DomainDmarc>("GET", `/v1/domains/${encodeURIComponent(String(id))}/dmarc`, { query: { ...query }, options });
   }
 
   /**

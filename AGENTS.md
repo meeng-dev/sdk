@@ -47,7 +47,7 @@ Diferenças deliberadas entre os SDKs e o contrato escrito, todas vindas do cód
 
 `./check.sh` roda todos; nada está pronto até ele sair com zero. Cada passo imprime `== <linguagem>`.
 - gerador: `gofmt`, `go vet`, `go test -race` (o contrato lido, a superfície, o texto hostil, o determinismo, a API de mentira, as chamadas dos testes de contrato) e `go run ./cmd/sdkgen`;
-- depois do gerador o `check.sh` sobe a **API de mentira** (`cmd/fakeapi`, só do contrato) e exporta `MEENG_FAKE_URL`. Em cada linguagem: os testes, o **teste de contrato** (chama os 33 métodos, mais erro tipado, 429 repetido até passar, 503 repetido numa leitura, chave de idempotência e campo obrigatório), e então `fakeapi -coverage`, que **falha se alguma operação do contrato ficou sem chamada**; um método que falta ou um teste pulado quebra o gate. Depois os **exemplos** rodam contra a mesma API, e ela é zerada;
+- depois do gerador o `check.sh` sobe a **API de mentira** (`cmd/fakeapi`, só do contrato) e exporta `MEENG_FAKE_URL`. Em cada linguagem: os testes, o **teste de contrato** (chama os 37 métodos, mais erro tipado, 429 repetido até passar, 503 repetido numa leitura, chave de idempotência e campo obrigatório), e então `fakeapi -coverage`, que **falha se alguma operação do contrato ficou sem chamada**; um método que falta ou um teste pulado quebra o gate. Depois os **exemplos** rodam contra a mesma API, e ela é zerada;
 - go: `go vet` e `go test -race`;
 - typescript: `tsc --noEmit` do código, dos testes e dos exemplos, e `node --test`;
 - python: `unittest` com `-W error` e `mypy --strict` em 3.11 (código e exemplos);

@@ -87,6 +87,11 @@ class ContractTest {
             failures.add("domains.get: " + e.getMessage());
         }
         try {
+            meeng.domains().dmarc("id_id", DomainsService.DmarcParams.builder().days(2).build());
+        } catch (RuntimeException e) {
+            failures.add("domains.dmarc: " + e.getMessage());
+        }
+        try {
             meeng.domains().delete("id_id");
         } catch (RuntimeException e) {
             failures.add("domains.delete: " + e.getMessage());

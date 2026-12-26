@@ -133,7 +133,7 @@ public sealed record EmailsSendParams
     [JsonPropertyName("html")]
     public string? Html { get; init; }
 
-    /// <summary>Cabeçalhos personalizados do e-mail, do nome ao valor. Left out of the request when null.</summary>
+    /// <summary>Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre &lt; &gt; separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato. Left out of the request when null.</summary>
     [JsonPropertyName("headers")]
     public IReadOnlyDictionary<string, JsonElement>? Headers { get; init; }
 
@@ -194,7 +194,7 @@ public sealed record EmailsBatchParams
     [JsonPropertyName("html")]
     public string? Html { get; init; }
 
-    /// <summary>Cabeçalhos personalizados do e-mail, do nome ao valor. Left out of the request when null.</summary>
+    /// <summary>Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre &lt; &gt; separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato. Left out of the request when null.</summary>
     [JsonPropertyName("headers")]
     public IReadOnlyDictionary<string, JsonElement>? Headers { get; init; }
 

@@ -23,6 +23,7 @@ use meeng::{
     ContactsUpdateParams,
     ContactsUpsertParams,
     DomainsCreateParams,
+    DomainsDmarcQuery,
     EmailsBatchParams,
     EmailsListQuery,
     EmailsSendParams,
@@ -89,6 +90,9 @@ fn every_method_makes_the_call_the_contract_describes() {
     }
     if let Err(error) = client.domains().get("id_id") {
         failures.push(format!("domains.get: {error}"));
+    }
+    if let Err(error) = client.domains().dmarc("id_id", &DomainsDmarcQuery::new().days(2)) {
+        failures.push(format!("domains.dmarc: {error}"));
     }
     if let Err(error) = client.domains().delete("id_id") {
         failures.push(format!("domains.delete: {error}"));

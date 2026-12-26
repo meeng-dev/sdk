@@ -63,6 +63,19 @@ final class DomainsService
     }
 
     /**
+     * Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+     *
+     * @param string|int $id
+     * @param array{'days'?: int} $query
+     * @return array{'domainId': int, 'domain': string, 'reportAddress': string, 'configured': bool, 'publishedRecord': string|null, 'suggestedRecord': string|null, 'period': array{'start': string, 'end': string, 'days': int}, 'totals': array{'messages': int, 'dmarcPass': int, 'dmarcFail': int, 'passRate': int|float, 'reports': int}, 'sources': list<array{'name': string, 'ips': list<string>, 'messages': int, 'dkimAligned': int, 'spfAligned': int, 'dmarcPass': int}>, 'reporters': list<array{'orgName': string, 'reports': int, 'messages': int}>, 'recommendation': array{'policy': string, 'message': string}|null}
+     */
+    public function dmarc(string|int $id, array $query = [], ): array
+    {
+        /** @var array{'domainId': int, 'domain': string, 'reportAddress': string, 'configured': bool, 'publishedRecord': string|null, 'suggestedRecord': string|null, 'period': array{'start': string, 'end': string, 'days': int}, 'totals': array{'messages': int, 'dmarcPass': int, 'dmarcFail': int, 'passRate': int|float, 'reports': int}, 'sources': list<array{'name': string, 'ips': list<string>, 'messages': int, 'dkimAligned': int, 'spfAligned': int, 'dmarcPass': int}>, 'reporters': list<array{'orgName': string, 'reports': int, 'messages': int}>, 'recommendation': array{'policy': string, 'message': string}|null} */
+        return $this->client->request('GET', '/v1/domains/' . rawurlencode((string) $id) . '/dmarc', query: $query);
+    }
+
+    /**
      * Removes a domain.
      *
      * @param string|int $id

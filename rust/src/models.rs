@@ -366,6 +366,83 @@ pub struct Domain {
     pub dns_records: Vec<DomainDnsRecord>,
 }
 
+/// DomainDmarc is a resource of meeng's API.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct DomainDmarc {
+    #[serde(rename = "domainId")]
+    pub domain_id: i64,
+    pub domain: String,
+    #[serde(rename = "reportAddress")]
+    pub report_address: String,
+    pub configured: bool,
+    #[serde(rename = "publishedRecord")]
+    pub published_record: Option<String>,
+    #[serde(rename = "suggestedRecord")]
+    pub suggested_record: Option<String>,
+    pub period: DomainDmarcPeriod,
+    pub totals: DomainDmarcTotals,
+    pub sources: Vec<DomainDmarcSource>,
+    pub reporters: Vec<DomainDmarcReporter>,
+    pub recommendation: Option<DomainDmarcRecommendation>,
+}
+
+/// The period of DomainDmarc.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct DomainDmarcPeriod {
+    pub start: String,
+    pub end: String,
+    pub days: i64,
+}
+
+/// The recommendation of DomainDmarc.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct DomainDmarcRecommendation {
+    pub policy: String,
+    pub message: String,
+}
+
+/// One item of reporters in DomainDmarc.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct DomainDmarcReporter {
+    #[serde(rename = "orgName")]
+    pub org_name: String,
+    pub reports: i64,
+    pub messages: i64,
+}
+
+/// One item of sources in DomainDmarc.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct DomainDmarcSource {
+    pub name: String,
+    pub ips: Vec<String>,
+    pub messages: i64,
+    #[serde(rename = "dkimAligned")]
+    pub dkim_aligned: i64,
+    #[serde(rename = "spfAligned")]
+    pub spf_aligned: i64,
+    #[serde(rename = "dmarcPass")]
+    pub dmarc_pass: i64,
+}
+
+/// The totals of DomainDmarc.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct DomainDmarcTotals {
+    pub messages: i64,
+    #[serde(rename = "dmarcPass")]
+    pub dmarc_pass: i64,
+    #[serde(rename = "dmarcFail")]
+    pub dmarc_fail: i64,
+    #[serde(rename = "passRate")]
+    pub pass_rate: f64,
+    pub reports: i64,
+}
+
 /// One item of dnsRecords in Domain.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
@@ -1559,7 +1636,7 @@ pub struct EmailsBatchParams {
     pub text: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub html: Option<String>,
-    /// Cabeçalhos personalizados do e-mail, do nome ao valor.
+    /// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub headers: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(rename = "scheduledAt", default, skip_serializing_if = "Option::is_none")]
@@ -1636,7 +1713,7 @@ impl EmailsBatchParams {
         self
     }
 
-    /// Cabeçalhos personalizados do e-mail, do nome ao valor.
+    /// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
     pub fn headers(mut self, headers: std::collections::HashMap<String, serde_json::Value>) -> Self {
         self.headers = Some(headers);
         self
@@ -1684,7 +1761,7 @@ pub struct EmailsSendParams {
     pub text: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub html: Option<String>,
-    /// Cabeçalhos personalizados do e-mail, do nome ao valor.
+    /// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub headers: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(rename = "scheduledAt", default, skip_serializing_if = "Option::is_none")]
@@ -1761,7 +1838,7 @@ impl EmailsSendParams {
         self
     }
 
-    /// Cabeçalhos personalizados do e-mail, do nome ao valor.
+    /// Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
     pub fn headers(mut self, headers: std::collections::HashMap<String, serde_json::Value>) -> Self {
         self.headers = Some(headers);
         self

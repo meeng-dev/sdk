@@ -2858,6 +2858,117 @@
         "x-arandu-route-name": "api.domains.destroy"
       }
     },
+    "/api/v1/domains/{id}/dmarc": {
+      "get": {
+        "tags": [
+          "Domínios"
+        ],
+        "summary": "Consultar o DMARC de um domínio",
+        "description": "O que os relatórios DMARC dos provedores (Google, Microsoft, Yahoo e outros) dizem sobre o domínio: quantas mensagens saíram em nome dele, quantas passaram no DMARC, quem enviou e quem mandou os relatórios. `reportAddress` é o endereço a acrescentar ao `rua` do DMARC em vigor; `configured` diz se ele já está publicado e `suggestedRecord` é o registro pronto, com tudo o que o de hoje tem mais esse endereço (`null` quando o DNS não respondeu). `publishedRecord` é o registro em vigor (`null` sem registro); num subdomínio sem registro próprio, os dois são os do domínio principal, e é lá que se publica. Os dias são em UTC, como nos relatórios. `recommendation` diz quando a política já pode ficar mais rígida, e é `null` quando não há o que recomendar. Sem relatório ainda, os totais vêm zerados e as listas, vazias.",
+        "operationId": "api.domains.dmarc",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "O ID do domínio.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": 1
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 395
+            },
+            "example": 30
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "O DMARC do domínio no período",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainDmarc"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "O id não é um número, ou days não é um inteiro de 1 a 395.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cabeçalho Authorization ausente (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chave de API inválida (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Domínio não encontrado, ou a chave é restrita a outro (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições por segundo da equipe excedido (RATE_LIMITED); aguarde o tempo de Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Algo inesperado aconteceu (INTERNAL_SERVER_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-arandu-route-name": "api.domains.dmarc"
+      }
+    },
     "/api/v1/domains/{id}/verify": {
       "put": {
         "tags": [
@@ -3210,7 +3321,7 @@
                   },
                   "headers": {
                     "type": "object",
-                    "description": "Cabeçalhos personalizados do e-mail, do nome ao valor.",
+                    "description": "Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre \u003c \u003e separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.",
                     "properties": {}
                   },
                   "attachments": {
@@ -3442,7 +3553,7 @@
                     },
                     "headers": {
                       "type": "object",
-                      "description": "Cabeçalhos personalizados do e-mail, do nome ao valor.",
+                      "description": "Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre \u003c \u003e separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.",
                       "properties": {}
                     },
                     "attachments": {
@@ -4863,6 +4974,190 @@
           },
           "message": {
             "type": "string"
+          }
+        }
+      },
+      "DomainDmarc": {
+        "type": "object",
+        "required": [
+          "domainId",
+          "domain",
+          "reportAddress",
+          "configured",
+          "publishedRecord",
+          "suggestedRecord",
+          "period",
+          "totals",
+          "sources",
+          "reporters",
+          "recommendation"
+        ],
+        "properties": {
+          "domainId": {
+            "type": "integer"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "reportAddress": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "publishedRecord": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suggestedRecord": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/DomainDmarcPeriod"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DomainDmarcTotals"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainDmarcSource"
+            }
+          },
+          "reporters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainDmarcReporter"
+            }
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DomainDmarcRecommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DomainDmarcPeriod": {
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "days"
+        ],
+        "properties": {
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          }
+        }
+      },
+      "DomainDmarcRecommendation": {
+        "type": "object",
+        "required": [
+          "policy",
+          "message"
+        ],
+        "properties": {
+          "policy": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "DomainDmarcReporter": {
+        "type": "object",
+        "required": [
+          "orgName",
+          "reports",
+          "messages"
+        ],
+        "properties": {
+          "orgName": {
+            "type": "string"
+          },
+          "reports": {
+            "type": "integer"
+          },
+          "messages": {
+            "type": "integer"
+          }
+        }
+      },
+      "DomainDmarcSource": {
+        "type": "object",
+        "required": [
+          "name",
+          "ips",
+          "messages",
+          "dkimAligned",
+          "spfAligned",
+          "dmarcPass"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "messages": {
+            "type": "integer"
+          },
+          "dkimAligned": {
+            "type": "integer"
+          },
+          "spfAligned": {
+            "type": "integer"
+          },
+          "dmarcPass": {
+            "type": "integer"
+          }
+        }
+      },
+      "DomainDmarcTotals": {
+        "type": "object",
+        "required": [
+          "messages",
+          "dmarcPass",
+          "dmarcFail",
+          "passRate",
+          "reports"
+        ],
+        "properties": {
+          "messages": {
+            "type": "integer"
+          },
+          "dmarcPass": {
+            "type": "integer"
+          },
+          "dmarcFail": {
+            "type": "integer"
+          },
+          "passRate": {
+            "type": "number"
+          },
+          "reports": {
+            "type": "integer"
           }
         }
       },

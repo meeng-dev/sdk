@@ -25,7 +25,7 @@ func method(ir *IR, id string) *Method {
 	return nil
 }
 
-// The surface is the contract's 36 routes, under the names the SDKs give them.
+// The surface is the contract's 37 routes, under the names the SDKs give them.
 func TestTheSurfaceIsEveryRouteOfTheContract(t *testing.T) {
 	ir := loadContract(t)
 	var got []string
@@ -34,12 +34,12 @@ func TestTheSurfaceIsEveryRouteOfTheContract(t *testing.T) {
 			got = append(got, m.OperationID)
 		}
 	}
-	if len(got) != 36 {
+	if len(got) != 37 {
 		t.Fatalf("%d methods: %v", len(got), got)
 	}
 	for _, want := range []string{
 		"emails.send", "emails.batch", "emails.get", "emails.list", "emails.update", "emails.cancel",
-		"domains.list", "domains.create", "domains.verify", "domains.get", "domains.delete",
+		"domains.list", "domains.create", "domains.verify", "domains.get", "domains.dmarc", "domains.delete",
 		"contacts.create", "contacts.list", "contacts.get", "contacts.update", "contacts.upsert", "contacts.delete", "contacts.bulkCreate", "contacts.bulkDelete",
 		"contactBooks.list", "contactBooks.create", "contactBooks.get", "contactBooks.update", "contactBooks.delete",
 		"campaigns.create", "campaigns.list", "campaigns.get", "campaigns.delete", "campaigns.schedule", "campaigns.pause", "campaigns.resume",

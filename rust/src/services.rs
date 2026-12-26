@@ -294,6 +294,35 @@ impl<'a> ReceivedEmailsService<'a> {
     }
 }
 
+/// The filters of domains.dmarc.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct DomainsDmarcQuery {
+    /// Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.
+    pub days: Option<u32>,
+}
+
+impl DomainsDmarcQuery {
+    /// No filter.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.
+    pub fn days(mut self, days: u32) -> Self {
+        self.days = Some(days);
+        self
+    }
+
+    fn pairs(&self) -> Vec<(String, String)> {
+        let mut query = Vec::new();
+        if let Some(value) = self.days {
+            query.push(("days".to_owned(), value.to_string()));
+        }
+        query
+    }
+}
+
 /// The API's domains: `client.domains()`.
 ///
 /// [`idempotency_key`](Self::idempotency_key) sets the key of the send made
@@ -335,6 +364,11 @@ impl<'a> DomainsService<'a> {
     /// Reads one domain with its DNS records.
     pub fn get(&self, id: &str) -> Result<Domain, Error> {
         self.client.request("GET", &format!("/v1/domains/{}", crate::client::escape(id)), &[], None::<&()>, &self.options)
+    }
+
+    /// Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+    pub fn dmarc(&self, id: &str, query: &DomainsDmarcQuery) -> Result<DomainDmarc, Error> {
+        self.client.request("GET", &format!("/v1/domains/{}/dmarc", crate::client::escape(id)), &query.pairs(), None::<&()>, &self.options)
     }
 
     /// Removes a domain.

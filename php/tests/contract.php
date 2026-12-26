@@ -82,6 +82,11 @@ $tests['contract: every method makes the call the contract describes'] = $contra
         check(false, 'domains.get' . ': ' . $e->getMessage());
     }
     try {
+        $meeng->domains->dmarc('id_id', ['days' => 2]);
+    } catch (MeengException $e) {
+        check(false, 'domains.dmarc' . ': ' . $e->getMessage());
+    }
+    try {
         $meeng->domains->delete('id_id');
     } catch (MeengException $e) {
         check(false, 'domains.delete' . ': ' . $e->getMessage());

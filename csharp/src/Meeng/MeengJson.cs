@@ -30,6 +30,7 @@ namespace Meeng;
 [JsonSerializable(typeof(ContactsUpdateResponse), TypeInfoPropertyName = "ContactsUpdateResponse")]
 [JsonSerializable(typeof(ContactsUpsertResponse), TypeInfoPropertyName = "ContactsUpsertResponse")]
 [JsonSerializable(typeof(Domain), TypeInfoPropertyName = "Domain")]
+[JsonSerializable(typeof(DomainDmarc), TypeInfoPropertyName = "DomainDmarc")]
 [JsonSerializable(typeof(List<Domain>), TypeInfoPropertyName = "DomainList")]
 [JsonSerializable(typeof(DomainsDeleteResponse), TypeInfoPropertyName = "DomainsDeleteResponse")]
 [JsonSerializable(typeof(DomainsVerifyResponse), TypeInfoPropertyName = "DomainsVerifyResponse")]

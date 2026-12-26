@@ -21,7 +21,7 @@ Descubra tudo o que envia e recebe e-mail no sistema, antes de escrever uma linh
 1. Crie a conta, a organização e uma **chave de API nova** só para este sistema (`https://meeng.dev/configuracoes/chaves`), de preferência restrita ao domínio de envio.
 2. Cadastre o domínio de envio no Meeng.dev (`meeng-dominios`). O DKIM do Meeng.dev usa o nome `meeng._domainkey`, então não colide com o do provedor antigo. Publique os registros do Meeng.dev **sem apagar** os antigos.
 3. Aguarde o domínio chegar a `SUCCESS`.
-4. Publique um DMARC (`p=none` para começar) se ainda não existe.
+4. Publique um DMARC (`p=none` para começar) se ainda não existe, e acrescente ao `rua` o endereço da aba DMARC do domínio: os relatórios mostram quais sistemas ainda enviam pelo provedor antigo (`meeng-dominios`).
 
 **Critério de saída:** `GET /v1/domains/{id}` devolve `status: SUCCESS`; um e-mail de teste do Meeng.dev para o endereço do dono chega à caixa de entrada com `dkim=pass`, `spf=pass` e `dmarc=pass`.
 
@@ -70,7 +70,7 @@ Em cada degrau, olhe:
 1. Espere pelo menos uma semana de operação estável a 100%.
 2. Desligue o receptor de webhook antigo e apague o webhook no provedor antigo.
 3. Apague a chave do provedor antigo do ambiente e do cofre de segredos (depois de conferir que nenhum sistema ainda a usa) e revogue-a no painel dele.
-4. Remova os registros DNS do provedor antigo (os do DKIM, do SPF e do retorno), **depois** de uma semana sem tráfego por ele. Não apague o DMARC.
+4. Remova os registros DNS do provedor antigo (os do DKIM, do SPF e do retorno), **depois** de uma semana sem tráfego por ele. Não apague o DMARC; tire do `rua` só o endereço do provedor antigo, se havia um.
 5. Remova o código do adaptador e do provedor antigo, e a chave de configuração.
 6. Registre a troca (o que mudou e quando) onde a equipe guarda as decisões.
 

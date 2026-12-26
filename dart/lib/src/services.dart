@@ -174,6 +174,16 @@ class DomainsService {
     return Domain.fromJson(readObject(data));
   }
 
+  /// Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+  Future<DomainDmarc> dmarc(String id, {int? days}) async {
+    final data = await _client.request(
+      'GET',
+      '/v1/domains/${Uri.encodeComponent(id)}/dmarc',
+      query: {'days': days},
+    );
+    return DomainDmarc.fromJson(readObject(data));
+  }
+
   /// Removes a domain.
   Future<DomainsDeleteResponse> delete(String id) async {
     final data = await _client.request(

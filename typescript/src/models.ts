@@ -332,6 +332,60 @@ export interface Domain {
   dnsRecords: DomainDnsRecord[];
 }
 
+/** DomainDmarc is a resource of meeng's API. */
+export interface DomainDmarc {
+  domainId: number;
+  domain: string;
+  reportAddress: string;
+  configured: boolean;
+  publishedRecord: string | null;
+  suggestedRecord: string | null;
+  period: DomainDmarcPeriod;
+  totals: DomainDmarcTotals;
+  sources: DomainDmarcSource[];
+  reporters: DomainDmarcReporter[];
+  recommendation: DomainDmarcRecommendation | null;
+}
+
+/** The period of DomainDmarc. */
+export interface DomainDmarcPeriod {
+  start: string;
+  end: string;
+  days: number;
+}
+
+/** The recommendation of DomainDmarc. */
+export interface DomainDmarcRecommendation {
+  policy: string;
+  message: string;
+}
+
+/** One item of reporters in DomainDmarc. */
+export interface DomainDmarcReporter {
+  orgName: string;
+  reports: number;
+  messages: number;
+}
+
+/** One item of sources in DomainDmarc. */
+export interface DomainDmarcSource {
+  name: string;
+  ips: string[];
+  messages: number;
+  dkimAligned: number;
+  spfAligned: number;
+  dmarcPass: number;
+}
+
+/** The totals of DomainDmarc. */
+export interface DomainDmarcTotals {
+  messages: number;
+  dmarcPass: number;
+  dmarcFail: number;
+  passRate: number;
+  reports: number;
+}
+
 /** One item of dnsRecords in Domain. */
 export interface DomainDnsRecord {
   type: string;
@@ -590,7 +644,7 @@ export interface EmailsBatchParams {
   bcc?: string | string[];
   text?: string | null;
   html?: string | null;
-  /** Cabeçalhos personalizados do e-mail, do nome ao valor. */
+  /** Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato. */
   headers?: Record<string, unknown>;
   scheduledAt?: string;
   inReplyToId?: string | null;
@@ -645,7 +699,7 @@ export interface EmailsSendParams {
   bcc?: string | string[];
   text?: string | null;
   html?: string | null;
-  /** Cabeçalhos personalizados do e-mail, do nome ao valor. */
+  /** Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre < > separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato. */
   headers?: Record<string, unknown>;
   scheduledAt?: string;
   inReplyToId?: string | null;

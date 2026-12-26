@@ -331,6 +331,59 @@ Domain = TypedDict("Domain", {
     "dnsRecords": list[DomainDnsRecord],
 })
 
+# The period of DomainDmarc.
+DomainDmarcPeriod = TypedDict("DomainDmarcPeriod", {
+    "start": str,
+    "end": str,
+    "days": int,
+})
+
+# The totals of DomainDmarc.
+DomainDmarcTotals = TypedDict("DomainDmarcTotals", {
+    "messages": int,
+    "dmarcPass": int,
+    "dmarcFail": int,
+    "passRate": float,
+    "reports": int,
+})
+
+# One item of sources in DomainDmarc.
+DomainDmarcSource = TypedDict("DomainDmarcSource", {
+    "name": str,
+    "ips": list[str],
+    "messages": int,
+    "dkimAligned": int,
+    "spfAligned": int,
+    "dmarcPass": int,
+})
+
+# One item of reporters in DomainDmarc.
+DomainDmarcReporter = TypedDict("DomainDmarcReporter", {
+    "orgName": str,
+    "reports": int,
+    "messages": int,
+})
+
+# The recommendation of DomainDmarc.
+DomainDmarcRecommendation = TypedDict("DomainDmarcRecommendation", {
+    "policy": str,
+    "message": str,
+})
+
+DomainDmarc = TypedDict("DomainDmarc", {
+    "domainId": int,
+    "domain": str,
+    "reportAddress": str,
+    "configured": bool,
+    "publishedRecord": str | None,
+    "suggestedRecord": str | None,
+    "period": DomainDmarcPeriod,
+    "totals": DomainDmarcTotals,
+    "sources": list[DomainDmarcSource],
+    "reporters": list[DomainDmarcReporter],
+    "recommendation": DomainDmarcRecommendation | None,
+})
+
 # The data of the domain events.
 DomainPayload = TypedDict("DomainPayload", {
     "id": int,

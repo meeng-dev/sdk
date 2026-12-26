@@ -5,12 +5,12 @@ Skills para assistentes de código (Claude Code, Codex, Cursor e outros): cada p
 | Skill | Para quê |
 |---|---|
 | [`meeng-enviar-email`](meeng-enviar-email/SKILL.md) | enviar e-mail pela API (o caminho principal), por SDK ou pelo `MAIL_URL` de um app Arandu: simples, em lote, agendado e com modelo, com links no lugar de anexos; idempotência, erros e limites; a chave "Só envio" e o plano Grátis |
-| [`meeng-dominios`](meeng-dominios/SKILL.md) | cadastrar o domínio de envio, publicar o DNS (MX, SPF, DKIM, DMARC), verificar e resolver o que falta |
+| [`meeng-dominios`](meeng-dominios/SKILL.md) | cadastrar o domínio de envio, publicar o DNS (MX, SPF, DKIM, DMARC), verificar, receber os relatórios DMARC e resolver o que falta |
 | [`meeng-receber-email`](meeng-receber-email/SKILL.md) | receber e-mail no domínio do dono (a caixa de entrada): ligar o recebimento, publicar o MX `mx.meeng.dev`, ler os e-mails recebidos pela API e pelos SDKs, tratar o webhook `email.received`, SPF, DKIM e DMARC do remetente, conteúdo de terceiros e sem arquivos guardados |
 | [`meeng-webhooks`](meeng-webhooks/SKILL.md) | receber os avisos (entregue, devolvido, aberto...), conferir a assinatura, tratar repetições |
 | [`meeng-contatos-e-campanhas`](meeng-contatos-e-campanhas/SKILL.md) | listas de contatos, dupla confirmação, descadastro, campanhas, LGPD |
 | [`meeng-smtp`](meeng-smtp/SKILL.md) | enviar por SMTP, só como reserva, para sistemas que não chamam API (`smtp.meeng.dev`, portas 587 e 465) |
-| [`meeng-mcp`](meeng-mcp/SKILL.md) | conectar um assistente de IA ao servidor MCP do Meeng.dev (`https://meeng.dev/mcp`, 46 ferramentas, 2 leituras, 3 roteiros) |
+| [`meeng-mcp`](meeng-mcp/SKILL.md) | conectar um assistente de IA ao servidor MCP do Meeng.dev (`https://meeng.dev/mcp`, 47 ferramentas, 2 leituras, 3 roteiros) |
 | [`meeng-migrar-de-outro-provedor`](meeng-migrar-de-outro-provedor/SKILL.md) | trocar o envio de outro provedor para o Meeng.dev, aos poucos e com volta |
 
 ## Como instalar

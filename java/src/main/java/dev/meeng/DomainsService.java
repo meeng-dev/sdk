@@ -136,6 +136,75 @@ public final class DomainsService {
     }
 
     /**
+     * Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+     * @param id the id
+     * @param params the filters, or null
+     * @return the domaindmarc
+     * @throws MeengException when the API refuses the call
+     */
+    public DomainDmarc dmarc(String id, DmarcParams params) {
+        Object data = client.request("GET", "/v1/domains/" + Meeng.segment(id) + "/dmarc", params == null ? null : params.query(), null, null);
+        return DomainDmarc.fromJson(Json.asObject(data));
+    }
+
+    /**
+     * Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua, with no filter.
+     * @param id the id
+     * @return the domaindmarc
+     * @throws MeengException when the API refuses the call
+     */
+    public DomainDmarc dmarc(String id) {
+        return dmarc(id, null);
+    }
+
+    /** The filters of domains.dmarc. */
+    public static final class DmarcParams {
+        private final Integer days;
+
+        private DmarcParams(Builder builder) {
+            this.days = builder.days;
+        }
+
+        /** @return a builder of the filters */
+        public static Builder builder() {
+            return new Builder();
+        }
+
+        /** @return Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou. (null when not filtered) */
+        public Integer getDays() {
+            return days;
+        }
+
+        List<String[]> query() {
+            List<String[]> query = new ArrayList<>();
+            query.add(new String[] {"days", days == null ? null : days.toString()});
+            return query;
+        }
+
+        /** Builds {@link DmarcParams}. */
+        public static final class Builder {
+            private Integer days;
+
+            private Builder() {
+            }
+
+            /**
+             * @param days Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.
+             * @return this builder
+             */
+            public Builder days(Integer days) {
+                this.days = days;
+                return this;
+            }
+
+            /** @return the filters */
+            public DmarcParams build() {
+                return new DmarcParams(this);
+            }
+        }
+    }
+
+    /**
      * Removes a domain.
      * @param id the id
      * @return the domainsdeleteresponse

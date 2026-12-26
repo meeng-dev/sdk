@@ -59,6 +59,17 @@ public sealed class DomainsService
         return await client.RequestAsync(HttpMethod.Get, "/v1/domains/" + MeengClient.Segment(id), null, null, MeengJson.Default.Domain, null, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.</summary>
+    /// <param name="id">The id.</param>
+    /// <param name="query">The filters.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The domaindmarc.</returns>
+    /// <exception cref="MeengException">The API refused the call.</exception>
+    public async Task<DomainDmarc> DmarcAsync(string id, DomainsDmarcQuery? query = null, CancellationToken cancellationToken = default)
+    {
+        return await client.RequestAsync(HttpMethod.Get, "/v1/domains/" + MeengClient.Segment(id) + "/dmarc", query?.Pairs(), null, MeengJson.Default.DomainDmarc, null, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Removes a domain.</summary>
     /// <param name="id">The id.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
@@ -82,4 +93,16 @@ public sealed record DomainsCreateParams
     public required string Region { get; init; }
 }
 
+
+/// <summary>The filters of domains.dmarc.</summary>
+public sealed record DomainsDmarcQuery
+{
+    /// <summary>Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.</summary>
+    public int? Days { get; init; }
+
+    internal IEnumerable<KeyValuePair<string, string?>> Pairs()
+    {
+        yield return new("days", Days?.ToString(CultureInfo.InvariantCulture));
+    }
+}
 

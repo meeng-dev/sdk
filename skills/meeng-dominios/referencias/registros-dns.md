@@ -65,7 +65,7 @@ Em domínios que usam o domínio de retorno do Meeng.dev, a API **não devolve**
 | Nome | `_dmarc` (no domínio principal, veja [`dmarc.md`](dmarc.md)) |
 | Valor | `v=DMARC1; p=none;` |
 
-O domínio funciona sem este registro e a API o marca como `recommended`. Os grandes provedores de caixa de entrada exigem DMARC de quem envia em volume. Comece em `p=none` (só observa) e endureça aos poucos; veja [`dmarc.md`](dmarc.md). Se o domínio já tem um DMARC, **não crie outro**: só pode haver um, e o `dmarcAdded` do domínio vira `true` quando ele existe.
+O domínio funciona sem este registro e a API o marca como `recommended`. Os grandes provedores de caixa de entrada exigem DMARC de quem envia em volume. Comece em `p=none` (só observa) e endureça aos poucos; veja [`dmarc.md`](dmarc.md). O valor não traz o endereço dos relatórios; o registro completo, com o `rua`, está na aba DMARC do domínio e no `suggestedRecord` de `GET /v1/domains/{id}/dmarc`. Se o domínio já tem um DMARC, **não crie outro**: acrescente o endereço ao `rua` que existe, depois de uma vírgula. Só pode haver um registro, e o `dmarcAdded` do domínio vira `true` quando ele existe.
 
 ## Registros opcionais: rastreio e recebimento
 

@@ -80,6 +80,11 @@ class ContractTest < Minitest::Test
       flunk "domains.get: #{e.message}"
     end
     begin
+      meeng.domains.dmarc("id_id", days: 2)
+    rescue Meeng::Error => e
+      flunk "domains.dmarc: #{e.message}"
+    end
+    begin
       meeng.domains.delete("id_id")
     rescue Meeng::Error => e
       flunk "domains.delete: #{e.message}"

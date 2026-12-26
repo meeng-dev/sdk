@@ -126,7 +126,7 @@ public final class EmailsService {
             return html;
         }
 
-        /** @return Cabeçalhos personalizados do e-mail, do nome ao valor. (null when left out) */
+        /** @return Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre &lt; &gt; separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato. (null when left out) */
         public Map<String, Object> getHeaders() {
             return headers;
         }
@@ -291,7 +291,7 @@ public final class EmailsService {
             }
 
             /**
-             * @param headers Cabeçalhos personalizados do e-mail, do nome ao valor.
+             * @param headers Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre &lt; &gt; separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
              * @return this builder
              */
             public Builder headers(Map<String, Object> headers) {
@@ -444,7 +444,7 @@ public final class EmailsService {
             return html;
         }
 
-        /** @return Cabeçalhos personalizados do e-mail, do nome ao valor. (null when left out) */
+        /** @return Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre &lt; &gt; separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato. (null when left out) */
         public Map<String, Object> getHeaders() {
             return headers;
         }
@@ -609,7 +609,7 @@ public final class EmailsService {
             }
 
             /**
-             * @param headers Cabeçalhos personalizados do e-mail, do nome ao valor.
+             * @param headers Cabeçalhos personalizados do e-mail, do nome ao valor. List-Unsubscribe segue como você escreveu, com um ou mais endereços entre &lt; &gt; separados por vírgula (https, http ou mailto); quando um deles é https, o Meeng.dev acrescenta List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058), que o Gmail e o Yahoo pedem de quem envia em volume, e o endereço https passa a valer em {{meeng_unsubscribe_url}} no corpo. Um List-Unsubscribe fora desse formato é descartado em silêncio. Nas campanhas esses dois cabeçalhos já saem sozinhos, com o link próprio de cada contato.
              * @return this builder
              */
             public Builder headers(Map<String, Object> headers) {

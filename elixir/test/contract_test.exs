@@ -28,6 +28,7 @@ defmodule ContractTest do
     assert {:ok, _} = Meeng.Domains.create(meeng, %{"name" => "example.com", "region" => "us-east-1"}), "domains.create"
     assert {:ok, _} = Meeng.Domains.verify(meeng, "id_id"), "domains.verify"
     assert {:ok, _} = Meeng.Domains.get(meeng, "id_id"), "domains.get"
+    assert {:ok, _} = Meeng.Domains.dmarc(meeng, "id_id", days: 2), "domains.dmarc"
     assert {:ok, _} = Meeng.Domains.delete(meeng, "id_id"), "domains.delete"
     assert {:ok, _} = Meeng.Contacts.create(meeng, "id_contactbookid", %{"email" => "hello@example.com"}), "contacts.create"
     assert {:ok, _} = Meeng.Contacts.list(meeng, "id_contactbookid", emails: "a@example.com", page: 2, limit: 10, ids: "c1,c2"), "contacts.list"

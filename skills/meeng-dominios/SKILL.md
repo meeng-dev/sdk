@@ -1,6 +1,6 @@
 ---
 name: meeng-dominios
-description: Ensina a cadastrar, publicar o DNS, verificar e manter o domínio de envio no Meeng.dev, a plataforma brasileira de e-mail para desenvolvedores, pelo painel, pelos SDKs oficiais ou pela API REST em https://meeng.dev/api/v1. Use quando o pedido for adicionar um domínio para enviar e-mail, descobrir quais registros DNS (o CNAME do retorno, DKIM e DMARC; SPF e MX nos domínios mais antigos) publicar, usar o "Configurar automaticamente" do painel (Cloudflare ou provedor compatível, que substitui os registros que conflitam), conferir por que o domínio não verifica (PENDING, FAILED, TEMPORARY_FAILURE), configurar DMARC, escolher entre domínio e subdomínio de envio, restringir uma chave de API a um domínio, remover um domínio, ou resolver o erro "Domain is not verified" no envio. Cobre criação, registros DNS, configuração automática, verificação, DMARC e remoção.
+description: Ensina a cadastrar, publicar o DNS, verificar e manter o domínio de envio no Meeng.dev, a plataforma brasileira de e-mail para desenvolvedores, pelo painel, pelos SDKs oficiais ou pela API REST em https://meeng.dev/api/v1. Use quando o pedido for adicionar um domínio para enviar e-mail, descobrir quais registros DNS (o CNAME do retorno, DKIM e DMARC; SPF e MX nos domínios mais antigos) publicar, usar o "Configurar automaticamente" do painel (Cloudflare ou provedor compatível, que substitui os registros que conflitam), conferir por que o domínio não verifica (PENDING, FAILED, TEMPORARY_FAILURE), configurar DMARC, receber e ler os relatórios DMARC (o endereço em dmarc.meeng.dev no rua, a aba DMARC do domínio), subir a política de none a reject, escolher entre domínio e subdomínio de envio, restringir uma chave de API a um domínio, remover um domínio, ou resolver o erro "Domain is not verified" no envio. Cobre criação, registros DNS, configuração automática, verificação, DMARC com relatórios e remoção.
 ---
 
 # Domínios de envio no Meeng.dev
@@ -23,7 +23,7 @@ Ao criar um domínio, a API devolve `dnsRecords`: o que publicar no DNS, na orde
 |---|---|---|---|
 | Retorno de devoluções (bounces) e SPF | `CNAME` | `mail` | `return.meeng.dev`, o domínio de retorno do Meeng.dev (o MX e o SPF do retorno ficam lá) |
 | DKIM: assinatura do e-mail | `TXT` | `meeng._domainkey` | `p=...` (a chave pública) |
-| DMARC: política (recomendado) | `TXT` | `_dmarc` | `v=DMARC1; p=none;` |
+| DMARC: política (recomendado) | `TXT` | `_dmarc` | `v=DMARC1; p=none;` (o endereço dos relatórios não vem aqui: veja o passo 7) |
 
 Dois grupos **opcionais** aparecem à parte e não decidem o status do domínio: o **rastreio** de abertura e clique (um `CNAME` no subdomínio próprio do domínio, só depois de ele estar verificado) e o **recebimento** (um `MX` com valor `mx.meeng.dev` e prioridade `10`, que precisa ser o primeiro MX do nome; veja `meeng-receber-email`). Só publique os que o dono ligou.
 
@@ -70,7 +70,8 @@ Só os nomes que o Meeng.dev publica são tocados; nenhum outro. Depois de confi
 4. **Pedir a verificação**: `PUT /v1/domains/{id}/verify`.
 5. **Conferir**: `GET /v1/domains/{id}` até o `status` virar `SUCCESS`. Enquanto o domínio está sendo verificado, cada `GET` refaz a checagem do DNS; além disso, uma varredura confere os domínios pendentes a cada 5 minutos.
 6. **Mandar um e-mail de teste** (`meeng-enviar-email`).
-7. **Subir o DMARC** de `p=none` para uma política mais firme, depois de uns dias olhando os relatórios ([`referencias/dmarc.md`](referencias/dmarc.md)).
+7. **Ligar os relatórios DMARC**: acrescentar o endereço do domínio (`<token>@dmarc.meeng.dev`) ao `rua` do DMARC em vigor, sem apagar os que já existem. O registro pronto está na aba DMARC do domínio e no `suggestedRecord` de `GET /v1/domains/{id}/dmarc`; num subdomínio, ele vai no domínio principal. O primeiro chega em até 24 horas.
+8. **Subir o DMARC** de `p=none` para uma política mais firme quando a aba recomendar ([`referencias/dmarc.md`](referencias/dmarc.md)).
 
 Exemplo completo em TypeScript: cadastra, mostra o que publicar, pede a verificação e espera.
 
@@ -216,8 +217,8 @@ $meeng->domains->verify($domain['id']);
 |---|---|
 | Cada registro em detalhe, dividir a chave DKIM, preencher o painel do provedor de DNS, restringir uma chave a um domínio, remover um domínio | [`referencias/registros-dns.md`](referencias/registros-dns.md) |
 | Status do domínio e de cada registro, por que não verifica, o que fazer em cada caso | [`referencias/verificacao-e-problemas.md`](referencias/verificacao-e-problemas.md) |
-| Política DMARC, relatórios, o caminho de `none` a `reject` | [`referencias/dmarc.md`](referencias/dmarc.md) |
+| Política DMARC, o endereço dos relatórios, a aba DMARC, a rota `GET /v1/domains/{id}/dmarc`, o caminho de `none` a `reject` | [`referencias/dmarc.md`](referencias/dmarc.md) |
 
 ## Ao terminar
 
-Entregue ao dono, em português: qual domínio ficou pronto (e com que status), quais registros ele publicou, o resultado do e-mail de teste, o que falta (DMARC mais firme, webhook `domain.verified`) e quem faz cada passo.
+Entregue ao dono, em português: qual domínio ficou pronto (e com que status), quais registros ele publicou, o resultado do e-mail de teste, o que falta (relatórios DMARC ligados, política mais firme, webhook `domain.verified`) e quem faz cada passo.

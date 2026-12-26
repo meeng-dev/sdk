@@ -28,6 +28,7 @@ final class ContractTests: XCTestCase {
         do { _ = try await meeng.domains.create(DomainsCreateParams(name: "example.com", region: "us-east-1")) } catch { failures.append("domains.create: \(error)") }
         do { _ = try await meeng.domains.verify("id_id") } catch { failures.append("domains.verify: \(error)") }
         do { _ = try await meeng.domains.get("id_id") } catch { failures.append("domains.get: \(error)") }
+        do { _ = try await meeng.domains.dmarc("id_id", days: 2) } catch { failures.append("domains.dmarc: \(error)") }
         do { _ = try await meeng.domains.delete("id_id") } catch { failures.append("domains.delete: \(error)") }
         do { _ = try await meeng.contacts.create("id_contactbookid", ContactsCreateParams(email: "hello@example.com")) } catch { failures.append("contacts.create: \(error)") }
         do { _ = try await meeng.contacts.list("id_contactbookid", emails: "a@example.com", page: 2, limit: 10, ids: "c1,c2") } catch { failures.append("contacts.list: \(error)") }

@@ -130,6 +130,18 @@ public struct DomainsService: Sendable {
         )
     }
 
+    /// Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+    ///
+    /// - Parameters:
+    ///   - days: Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.
+    public func dmarc(_ id: String, days: Int? = nil) async throws -> DomainDmarc {
+        var query: [(String, String?)] = []
+        query.append(("days", days.map(String.init)))
+        return try await requester.request(
+            "GET", "/v1/domains/\(escape(id))/dmarc", query: query
+        )
+    }
+
     /// Removes a domain.
     public func delete(_ id: String) async throws -> DomainsDeleteResponse {
         return try await requester.request(

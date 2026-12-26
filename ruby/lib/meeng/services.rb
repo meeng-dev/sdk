@@ -175,6 +175,18 @@ module Meeng
       @client.request("GET", "/v1/domains/#{Meeng.segment(id)}")
     end
 
+    # Reads what the DMARC reports say about a domain over the last days, with the address to add to its rua.
+    #
+    # @param id [String, Integer]
+    # @param days [Integer, nil] Quantos dias completos para trás contar, de 1 a 395 (padrão 30). O dia de hoje não entra: um relatório fala de um dia que já terminou.
+    # @return [Hash]
+    def dmarc(id, days: nil)
+      query = {
+        "days" => days,
+      }
+      @client.request("GET", "/v1/domains/#{Meeng.segment(id)}/dmarc", query: query)
+    end
+
     # Removes a domain.
     #
     # @param id [String, Integer]
