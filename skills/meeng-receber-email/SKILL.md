@@ -109,9 +109,13 @@ from meeng import Meeng
 
 meeng = Meeng()  # lê MEENG_API_KEY e MEENG_BASE_URL
 
-lista, _ = meeng.received_emails.list(limit=20)
+lista, erro = meeng.received_emails.list(limit=20)
+if lista is None:
+    raise SystemExit(erro)
 for resumo in lista["data"]:
-    email, _ = meeng.received_emails.get(resumo["id"])
+    email, erro = meeng.received_emails.get(resumo["id"])
+    if email is None:
+        raise SystemExit(erro)
     texto = email["text"] or "(corpo apagado)"  # o text decide; o html é de terceiros
     print(email["from"], email["subject"], email["authentication"]["dmarc"], len(texto))
     for anexo in email["attachments"]:
