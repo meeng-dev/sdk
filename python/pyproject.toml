@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "meeng-sdk"
-version = "0.1.0"
+version = "0.2.0"
 description = "Meeng.dev's SDK for Python: emails, domains, contacts, contact books, campaigns, analytics and webhooks."
 readme = "README.md"
 license = "MIT"

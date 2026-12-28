@@ -4,7 +4,7 @@
 
 Gem::Specification.new do |spec|
   spec.name = "meeng-sdk"
-  spec.version = "0.1.0"
+  spec.version = "0.2.0"
   spec.authors = ["Meeng.dev"]
   spec.summary = "Meeng.dev's SDK for Ruby: emails, domains, contacts, contact books, campaigns, analytics and webhooks."
   spec.homepage = "https://meeng.dev"

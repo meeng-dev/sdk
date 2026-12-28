@@ -12,7 +12,7 @@
     <IsAotCompatible>true</IsAotCompatible>
 
     <PackageId>MeengDev.Sdk</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Meeng.dev</Authors>
     <Company>Meeng.dev</Company>
     <Description>Meeng.dev's SDK for .NET: emails, domains, contacts, contact books, campaigns, analytics and webhooks.</Description>

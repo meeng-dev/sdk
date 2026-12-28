@@ -5,7 +5,7 @@ package meeng
 // Version is this SDK's version; APIVersion is the contract it was generated
 // from.
 const (
-	Version    = "0.1.0"
+	Version    = "0.2.0"
 	APIVersion = "1.0.0"
 	// DefaultBaseURL is where meeng's API lives. The client appends
 	// /api/v1 to it, so MEENG_BASE_URL and WithBaseURL name the app and
